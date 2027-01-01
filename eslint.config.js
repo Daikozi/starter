@@ -12,7 +12,7 @@ import { configs as tseslintConfigs } from 'typescript-eslint'
 
 import * as localRules from './scripts/eslint/local-rules.js'
 
-const testFiles = ['**/*.{test,spec}.?(c|m)[jt]s?(x)', 'tests/setup*.ts']
+const vitestFiles = ['**/*.{test,spec}.?(c|m)[jt]s?(x)', 'tests/setup*.ts']
 const vitestGlobals = [
   'suite',
   'test',
@@ -46,6 +46,8 @@ export default defineConfig(
     '**/*.generated.d.ts',
     './next-env.d.ts',
     './playwright-report',
+    './test-results',
+    './playwright/.auth',
     './.pnpm',
     './.pnpm-store',
   ]),
@@ -74,14 +76,15 @@ export default defineConfig(
   prettierConfig,
 
   {
-    files: testFiles,
+    files: vitestFiles,
+    ignores: ['e2e/**'],
     languageOptions: {
       globals: Object.fromEntries(vitestGlobals.map((name) => [name, 'readonly'])),
     },
   },
 
   {
-    ignores: testFiles,
+    ignores: [...vitestFiles, '!e2e/**'],
     rules: {
       'no-restricted-globals': ['error', ...vitestGlobals],
     },

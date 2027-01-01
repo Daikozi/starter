@@ -32,6 +32,8 @@
     "validate": "pnpm format:check && pnpm lint && pnpm typecheck",
     "test": "vitest run",
     "test:watch": "vitest --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:debug": "playwright test --debug",
     "secrets:install": "node scripts/gitleaks.js install",
     "secrets:check": "node scripts/gitleaks.js staged"
   },
@@ -44,6 +46,7 @@
     "@commitlint/cli": "21.3.0",
     "@eslint/js": "9.39.5",
     "@next/eslint-plugin-next": "16.4.6",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@tanstack/eslint-plugin-query": "5.107.2",
     "@testing-library/dom": "10.4.2",
