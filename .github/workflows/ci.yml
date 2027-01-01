@@ -43,4 +43,5 @@ jobs:
           node scripts/gitleaks.js range "$BASE_SHA" "$HEAD_SHA"
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate
+      - run: pnpm test
       - run: pnpm build

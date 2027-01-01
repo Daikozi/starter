@@ -56,8 +56,14 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm lint`         | Run ESLint. Add `--fix` to apply available fixes                            |
 | `pnpm typecheck`    | Generate Next.js route types and run the TypeScript compiler to check types |
 | `pnpm validate`     | Check formatting, lint rules and types in one command                       |
+| `pnpm test`         | Run the unit tests once with Vitest                                         |
+| `pnpm test:watch`   | Rerun affected tests as files change                                        |
 | `pnpm build`        | Build the app for production                                                |
 | `pnpm start`        | Serve the latest production build locally                                   |
+
+### Unit tests
+
+Vitest runs tests in Node.js without a Next.js server or browser. TypeScript tests can use the project's `@/` alias. To run the tool version checks, use `pnpm test tests/tool-versions.test.ts`. Append `-t "missing tools"` to run only the missing tools case.
 
 ## Contributing
 
@@ -66,13 +72,14 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 ## CI and dependency updates
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. It scans commits on pull requests and pushes to `main` with Gitleaks before validation and build. To check a branch based on `origin/main` locally, run these commands.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and unit tests must pass before the build starts. To check a branch based on `origin/main` locally, run these commands.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 pnpm validate
+pnpm test
 pnpm build
 ```
 

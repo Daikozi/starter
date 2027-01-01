@@ -80,6 +80,7 @@ Avant le premier commit, relisez les fichiers modifiés et les nouveaux fichiers
 
 ```bash
 pnpm validate
+pnpm test
 pnpm build
 ```
 
