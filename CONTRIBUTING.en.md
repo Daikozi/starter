@@ -18,12 +18,12 @@ Keep secrets, personal data and details that could be used to exploit a vulnerab
 
 Use the issue number assigned by GitHub in the upstream repository. For issue **#42**, the identifier is **ST-42**, even if GitHub gives the pull request a different number.
 
-| Item                                | Example              |
-| ----------------------------------- | -------------------- |
-| Issue title after creation          | `[ST-42] Add search` |
-| Branch                              | `st-42`              |
-| First commit and pull request title | `[ST-42] Add search` |
-| Reference in the PR description     | `Refs #42`           |
+| Item                                  | Example              |
+| ------------------------------------- | -------------------- |
+| Issue title after creation            | `[ST-42] Add search` |
+| Branch                                | `st-42`              |
+| First commit and pull request title   | `[ST-42] Add search` |
+| Closing keyword in the PR description | `Closes #42`         |
 
 If you cannot rename the issue, add the prefix to its title when writing the first commit and pull request. Later commits can describe individual changes.
 
@@ -63,9 +63,11 @@ pnpm build
 
 ## 5. Open a pull request
 
-Once you have committed your changes, publish your branch with `git push -u origin st-42`. Open a PR targeting `Daikozi/starter:main`. Include `Refs #42`, summarize your changes and list what you verified and any limitations. For visual changes, include a screenshot if it helps reviewers.
+Once you have committed your changes, publish your branch with `git push -u origin st-42`. Open a PR targeting `Daikozi/starter:main`. Summarize your changes and list what you verified and any limitations. For visual changes, include a screenshot if it helps reviewers.
 
-The `validate-and-build` check must pass on an up-to-date branch. Use `Refs` to keep the issue open after the merge. Maintainers handle the private Kanban board, testing and validation. You can contribute without access to the board.
+If the PR completes the issue, write `Closes #42` in the PR description. For partial work, use `Refs #42` to keep the issue open.
+
+Review, testing and validation happen **before merging**. The `validate-and-build` check must pass on an up-to-date branch. For this starter, merging into `main` completes delivery. GitHub closes the issue linked with `Closes` and moves its card to **Terminé** (Done). You can contribute without access to the private Kanban board.
 
 ## License
 

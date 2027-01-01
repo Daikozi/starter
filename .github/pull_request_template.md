@@ -1,7 +1,8 @@
 <!-- Reprendre le titre du ticket, préfixe [ST-N] inclus. Use the full issue title, including [ST-N]. -->
-<!-- Remplacer N par le numéro de l’issue. Replace N with the issue number. -->
+<!-- Remplacer N par le numéro du ticket terminé par cette PR. Pour une PR partielle, utiliser Refs #N. -->
+<!-- Replace N with the issue number this PR completes. For partial work, use Refs #N. -->
 
-Refs #N
+Closes #N
 
 ## Changements / Changes
 

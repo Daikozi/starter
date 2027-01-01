@@ -23,7 +23,7 @@ Utilisez le numéro attribué par GitHub dans le dépôt d’origine. Pour l’i
 | Titre de l’issue après création            | `[ST-42] Ajouter la recherche` |
 | Branche                                    | `st-42`                        |
 | Premier commit et titre de la pull request | `[ST-42] Ajouter la recherche` |
-| Référence dans la description              | `Refs #42`                     |
+| Clôture dans la description de la PR       | `Closes #42`                   |
 
 Si vous ne pouvez pas renommer le ticket, reprenez son titre avec le préfixe dans le premier commit et la pull request. Les commits suivants peuvent décrire chaque correction séparément.
 
@@ -63,9 +63,11 @@ pnpm build
 
 ## 5. Proposer la pull request
 
-Après avoir créé vos commits, publiez la branche avec `git push -u origin st-42`. Ouvrez une PR vers `Daikozi/starter:main`. Indiquez `Refs #42`, résumez les changements et précisez les vérifications effectuées et leurs limites. Pour une modification visuelle, joignez une capture d’écran si elle aide à la revue.
+Après avoir créé vos commits, publiez la branche avec `git push -u origin st-42`. Ouvrez une PR vers `Daikozi/starter:main`. Résumez les changements et précisez les vérifications effectuées et leurs limites. Pour une modification visuelle, joignez une capture d’écran si elle aide à la revue.
 
-Le contrôle `validate-and-build` doit réussir sur une branche à jour. Utilisez `Refs` pour garder le ticket ouvert après la fusion. L’équipe du projet se charge du Kanban privé, des tests et de la validation. Aucun accès au tableau n’est nécessaire pour contribuer.
+Si la PR termine le ticket, écrivez `Closes #42` dans sa description. Pour une contribution partielle, utilisez `Refs #42` afin de laisser le ticket ouvert.
+
+La revue, les tests et la validation ont lieu **avant la fusion**. Le contrôle `validate-and-build` doit réussir sur une branche à jour. Pour ce starter, la fusion dans `main` vaut livraison. GitHub ferme le ticket lié par `Closes` et déplace sa carte dans **Terminé**. Aucun accès au Kanban privé n’est nécessaire pour contribuer.
 
 ## Licence
 

@@ -32,9 +32,13 @@ When reusing this starter in a different repository, use that repository's issue
    Use the full issue title for the first commit and the pull request. Keep later commits descriptive.
 4. Verify the change, move the issue to **En revue** and confirm its position before the local review.
    Follow the commit approval rule above. For settings-only work, record the result on the issue without an empty PR.
-5. When authorized to publish, push the ticket branch and open a PR to `main` with `Refs #N`, a summary and check results.
-   Avoid closing keywords so the issue stays open through testing and validation. Report the PR and CI status.
-   Leave merging, validation and production for explicit follow-up.
+5. When authorized to publish, push the ticket branch and open a PR to `main` with a summary and check results.
+   Include `Closes #N` in the PR body for each issue the PR completes. Use `Refs #N` only for partial work.
+6. For this starter, move the ticket to **En test** for testing and **En validation** for final review before merging.
+   Check the acceptance criteria and required CI. Merge only with explicit user approval.
+7. Merging into `main` completes delivery for this starter. Verify that GitHub closed the linked issue and moved
+   its card to **Terminé**. Moving a card alone does not close an issue. For settings-only work without a PR,
+   close the issue as completed after validation. For applications with a separate deployment, follow their release policy.
 
 ## Future CI work
 
