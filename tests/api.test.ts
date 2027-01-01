@@ -1,4 +1,5 @@
-import { greeting, greetingNetworkError, greetingUrl } from './mocks/handlers'
+import { greeting } from './mocks/greeting'
+import { greetingNetworkError, greetingUrl } from './mocks/handlers'
 import { server } from './mocks/server'
 
 it('rejects the request when the network is unavailable', async () => {

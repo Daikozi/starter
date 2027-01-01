@@ -26,7 +26,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and replace “Hello world!” in [app/page.tsx](app/page.tsx). The page updates automatically.
+Open [localhost:3000](http://localhost:3000) and replace “Hello world!” in [Home.content.ts](components/pages/Home/Home.content.ts). The page updates automatically.
 
 Before your first commit, run `pnpm secrets:install` to install Gitleaks in the project. The [Git hooks guide](CONTRIBUTING.en.md#git-hooks) describes the checks that run before commits and pushes.
 
@@ -36,7 +36,7 @@ Before your first commit, run `pnpm secrets:install` to install Gitleaks in the 
 | ------------------------------------ | -------------------------------------------------------------------------------------- |
 | Project name                         | The `name` field in [package.json](package.json)                                       |
 | Site title, description and language | [app/layout.tsx](app/layout.tsx)                                                       |
-| Home page                            | [app/page.tsx](app/page.tsx)                                                           |
+| Home page                            | [Home.tsx](components/pages/Home/Home.tsx) · [app/page.tsx](app/page.tsx)              |
 | Global styles and Tailwind CSS       | [app/globals.css](app/globals.css)                                                     |
 | Path aliases and import conventions  | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) and [Prettier](.prettierrc) |
 
@@ -48,25 +48,51 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 
 ## Commands
 
-| Command               | What it does                                                                |
-| --------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`            | Start the development server                                                |
-| `pnpm format`         | Format files and sort imports                                               |
-| `pnpm format:check`   | Check formatting without changing files                                     |
-| `pnpm lint`           | Run ESLint. Add `--fix` to apply available fixes                            |
-| `pnpm typecheck`      | Generate Next.js route types and run the TypeScript compiler to check types |
-| `pnpm validate`       | Check formatting, lint rules and types in one command                       |
-| `pnpm test`           | Run the unit and component tests once with Vitest                           |
-| `pnpm test:coverage`  | Measure application code coverage with Vitest and V8                        |
-| `pnpm test:watch`     | Rerun affected tests as files change                                        |
-| `pnpm test:e2e`       | Test the application in Chromium with Playwright                            |
-| `pnpm test:e2e:debug` | Step through a scenario in the Playwright Inspector                         |
-| `pnpm build`          | Build the app for production                                                |
-| `pnpm start`          | Serve the latest production build locally                                   |
+| Command                | What it does                                                                |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`             | Start the development server                                                |
+| `pnpm storybook`       | Explore components in Storybook                                             |
+| `pnpm test:storybook`  | Test stories and check accessibility in Chromium                            |
+| `pnpm build:storybook` | Generate the static catalog in `storybook-static/`                          |
+| `pnpm format`          | Format files and sort imports                                               |
+| `pnpm format:check`    | Check formatting without changing files                                     |
+| `pnpm lint`            | Run ESLint. Add `--fix` to apply available fixes                            |
+| `pnpm typecheck`       | Generate Next.js route types and run the TypeScript compiler to check types |
+| `pnpm validate`        | Check formatting, lint rules and types in one command                       |
+| `pnpm test`            | Run the unit and component tests once with Vitest                           |
+| `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
+| `pnpm test:watch`      | Rerun affected tests as files change                                        |
+| `pnpm test:e2e`        | Test the application in Chromium with Playwright                            |
+| `pnpm test:e2e:debug`  | Step through a scenario in the Playwright Inspector                         |
+| `pnpm build`           | Build the app for production                                                |
+| `pnpm start`           | Serve the latest production build locally                                   |
+
+### Organize components
+
+Give each component its own folder under `components/`. Choose a category by responsibility.
+
+| Folder             | Responsibility                           | Example                                                  |
+| ------------------ | ---------------------------------------- | -------------------------------------------------------- |
+| `designSystem/`    | Reusable UI primitives                   | [ToggleButton](components/designSystem/ToggleButton/)    |
+| `presentationals/` | Display driven by props                  | [GreetingCard](components/presentationals/GreetingCard/) |
+| `container/`       | State, forms and network requests        | [GreetingPanel](components/container/GreetingPanel/)     |
+| `pages/`           | Screen composition for a route in `app/` | [Home](components/pages/Home/)                           |
+
+A component may import from its own category and the rows above it. Keep `Name.tsx`, `Name.stories.tsx`, `Name.test.tsx` and the copy in `Name.content.ts` (or `.tsx` for JSX) together in `Name/`. When helpful, extract styles into `Name.styles.ts`, validation into `Name.schema.ts` and helpers into `Name.utils.ts`.
+
+### Explore components with Storybook
+
+Run `pnpm storybook`. Storybook picks an available port and prints the local URL in the terminal. The catalog runs without a Next.js server. Under **Presentationals → GreetingCard**, explore the idle, loading, success and error states. In **Network Error**, select **Try again** to display the sample message. Edit it in the **Controls** panel.
+
+The [Vite configuration](.storybook/main.ts) uses TypeScript aliases and the [preview](.storybook/preview.ts) loads the app’s Tailwind styles. Stories and MSW tests share [sample data](tests/mocks/greeting.ts) without making network requests in Storybook.
+
+Check the generated documentation and the accessibility panel, then run `pnpm build:storybook` to verify the static export. Git ignores the output directory.
+
+To test stories with Storybook 11, install Chromium with `pnpm exec playwright install chromium`, then run `pnpm test:storybook`. Vitest runs each story in Chromium without starting the catalog. A detected accessibility violation fails the test. Inspect the affected elements in the **Accessibility** panel.
 
 ### Unit and component tests
 
-Both Vitest suites use UTC and the `@/` alias. They run without a Next.js server. Tests can use `describe`, `it`, `expect` and `vi` without importing them.
+The `pnpm test`, `pnpm test:watch` and `pnpm test:coverage` commands only run the `server` and `client` suites and work without Chromium. Both suites use UTC and the `@/` alias. They run without a Next.js server. Tests can use `describe`, `it`, `expect` and `vi` without importing them.
 
 | Suite    | Environment                     | Default files              | Command                      |
 | -------- | ------------------------------- | -------------------------- | ---------------------------- |
@@ -75,15 +101,19 @@ Both Vitest suites use UTC and the `@/` alias. They run without a Next.js server
 
 A `.client` or `.server` suffix before `.test` or `.spec` takes precedence over the file extension. For example, `storage.client.test.ts` can access `window` and `Header.server.test.tsx` can test rendering without a DOM. To target one case, run `pnpm test tests/tool-versions.test.ts -t "missing tools"`.
 
-Before each test, Vitest clears mock call histories and restores methods replaced with `vi.spyOn`. In the client suite, the [setup file](tests/setup-dom.ts) adds jest-dom assertions and React Testing Library automatically unmounts components after each test.
+Before each test, Vitest clears mock call histories and restores methods replaced with `vi.spyOn`. In the client suite, the [setup file](tests/setup-dom.ts) adds jest-dom assertions.
 
-Find elements by role and accessible name, as shown in the [home page rendering](tests/home.test.tsx) and [keyboard navigation](tests/keyboard.test.tsx) examples.
+The [GreetingCard stories](components/presentationals/GreetingCard/GreetingCard.stories.tsx) use CSF 4. Import `preview` from `@/.storybook/preview`, declare the component with `preview.meta(...)` and export each scenario with `meta.story(...)`.
+
+In the [colocated test](components/presentationals/GreetingCard/GreetingCard.test.tsx), import named stories from `./GreetingCard.stories`. For example, `await Loading.run()` initializes the Next.js router and renders the story. Use React Testing Library’s `screen` to check the result.
+
+Find elements by role and accessible name, as shown in the [home page rendering](components/pages/Home/Home.test.tsx) and [keyboard navigation](components/designSystem/ToggleButton/ToggleButton.test.tsx) examples.
 
 Use end-to-end tests in a real browser for Next.js navigation, asynchronous Server Components and layout checks.
 
 ### Mocking an API with MSW
 
-Both Vitest suites (`server` and `client`) intercept HTTP requests with MSW. Run `pnpm test tests/api.test.ts tests/greeting.test.tsx` to try the [Node.js](tests/api.test.ts) and [React](tests/greeting.test.tsx) scenarios without an external API.
+Both Vitest suites (`server` and `client`) intercept HTTP requests with MSW. Run `pnpm test tests/api.test.ts GreetingPanel` to try the [Node.js](tests/api.test.ts) and [React](components/container/GreetingPanel/GreetingPanel.test.tsx) scenarios without an external API.
 
 1. Add synthetic data and a typed HTTP handler to [tests/mocks/handlers.ts](tests/mocks/handlers.ts). Add the default handler to `handlers`. Component examples can reuse this module.
 2. In a test, import `server` from `@/tests/mocks/server` and the scenario from `@/tests/mocks/handlers`. Before the request, call `server.use(greetingNetworkError)` to simulate a network failure or `server.use(greetingSuccess(500))` to delay the response by 500 ms.
@@ -97,9 +127,9 @@ Run `pnpm test:coverage` for a summary and open `coverage/index.html` to find un
 
 The [Vitest configuration](vitest.config.ts) includes JavaScript and TypeScript application modules even when no test imports them. It excludes tests, tooling scripts, configuration files and generated code. Playwright runs do not contribute to Vitest coverage.
 
-The baseline is **40% of lines and statements** (2 of 5) and **50% of functions** (1 of 2). Tests exercise `app/page.tsx` and leave `app/layout.tsx` at 0%. The reported 100% branch coverage represents 0 branches out of 0.
+With the sample components, Vitest covers **90% of lines**, **90.32% of statements**, **87.5% of functions** and all **7 branches**. Playwright exercises `app/layout.tsx` outside Vitest’s coverage measurement.
 
-For code review, we suggest keeping lines and statements at or above 40% and functions at or above 50%. These thresholds are advisory. Revisit them as the application grows and set a branch threshold once the code contains testable conditions.
+For code review, we suggest keeping lines and statements at or above 40% and functions at or above 50%. These thresholds are advisory. Revisit them as the application grows.
 
 ### End-to-end tests
 

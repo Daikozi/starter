@@ -40,6 +40,55 @@ When reusing this starter in a different repository, use that repository's issue
    its card to **Terminé**. Moving a card alone does not close an issue. For settings-only work without a PR,
    close the issue as completed after validation. For applications with a separate deployment, follow their release policy.
 
+## React components
+
+For every new or changed component, use one PascalCase folder per component under
+`components/<category>/<Name>/`. Choose the category by responsibility.
+
+| Category          | Responsibility                                                   | Storybook group |
+| ----------------- | ---------------------------------------------------------------- | --------------- |
+| `designSystem`    | Reusable UI primitives with no business logic                    | Design System   |
+| `presentationals` | Render data from props and report interactions through callbacks | Presentationals |
+| `container`       | Coordinate application state, requests, mutations and forms      | Container       |
+| `pages`           | Compose a complete screen for a Next.js route                    | Pages           |
+
+Components may import from their own category and those above it in the table.
+Use `./` within the folder and `@/` elsewhere. Keep routing, metadata and framework entry points
+in `app/`. Render or re-export the screen from `components/pages/` in the route.
+
+- Always include `Name.tsx`, `Name.stories.tsx`, `Name.test.tsx` and `Name.content.ts` (or `.content.tsx` for JSX).
+  Keep user-facing copy in the content file. Give the story the title `<Storybook group>/<Name>`.
+- Add `Name.styles.ts` when styles need a separate file. Extract validation into `Name.schema.ts` and helpers
+  into `Name.utils.ts` or `Name.utils.tsx` when they make the component easier to read.
+
+## Component tests
+
+Use Storybook CSF 4 for every story. Import `preview` from `@/.storybook/preview`, create the component
+metadata with `preview.meta({ title, component, ... })` and export each scenario with `meta.story(...)`.
+Keep the metadata local. See [Home.stories.tsx](components/pages/Home/Home.stories.tsx).
+
+Define each UI scenario in the stories first. Import the named stories in the colocated Vitest test
+and call `await Story.run()` to apply the shared preview, including the Next.js router loaders.
+Never import the component directly into its test or recreate it in a test fixture.
+For example, in `Home.test.tsx` use the following pattern.
+
+```tsx
+import { screen } from '@testing-library/react'
+
+import { Default } from './Home.stories'
+
+it('shows the main content', async () => {
+  await Default.run()
+  expect(screen.getByRole('main')).toBeVisible()
+})
+```
+
+Query by role and accessible name, use
+`userEvent` for interactions and MSW for HTTP requests. Override story args only for test-specific behavior
+such as an HTTP loader. Access merged arguments through `Story.composed.args`. Run `pnpm test:storybook`
+to check the stories and their accessibility in Chromium. Pure functions and API tests can import their subjects directly. Use Playwright
+for full routes and async Server Components.
+
 ## Continuous integration
 
 Run independent checks in parallel. The `production` job builds only after all prerequisites pass

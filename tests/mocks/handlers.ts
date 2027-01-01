@@ -1,9 +1,8 @@
 import { HttpHandler, HttpResponse, delay, http } from 'msw'
 
-export type Greeting = { message: string }
+import { Greeting, greeting } from './greeting'
 
 export const greetingUrl = 'https://api.example.test/greeting'
-export const greeting: Greeting = { message: 'Hello, Alex!' }
 
 export const greetingSuccess = (delayMs = 0): HttpHandler =>
   http.get(greetingUrl, async () => {
