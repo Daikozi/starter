@@ -1,0 +1,16 @@
+.next
+node_modules
+dist
+build
+coverage
+
+.storybook/public/mockServiceWorker.js
+storybook-static
+
+pnpm-lock.yaml
+.pnpm
+.pnpm-store
+
+*.generated.d.ts
+
+/deploy/403.html

@@ -15,7 +15,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-Run `pnpm lint` to check the code and `pnpm build` to create a production build.
+Run `pnpm format` to apply Prettier and `pnpm lint --fix` to apply ESLint fixes.
+Use `pnpm validate` to check formatting, lint rules and TypeScript types, then `pnpm build` to create a production build.
 
 ## Learn More
 
