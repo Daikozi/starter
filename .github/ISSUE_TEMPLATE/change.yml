@@ -1,0 +1,24 @@
+name: Demande de changement / Change request
+description: Décrire une évolution, une correction ou un changement de configuration.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Donnez un titre court à la demande. Après création, préfixez-le avec le numéro attribué par GitHub, par exemple `[ST-42] Ajouter la recherche`.
+
+        Use a short title. Once GitHub assigns the issue number, prefix the title with it, for example `[ST-42] Add search`.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Objectif / Goal
+      description: Quel problème faut-il résoudre ? What problem should this change solve?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères de validation / Acceptance criteria
+      description: Comment vérifier le résultat ? How can we verify the outcome?
+      placeholder: '- [ ] …'
+    validations:
+      required: true

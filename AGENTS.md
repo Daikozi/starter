@@ -2,6 +2,23 @@
 
 Use pnpm for dependencies and scripts. Keep `pnpm-lock.yaml` as the only lockfile.
 
+## GitHub workflow
+
+For changes to `Daikozi/starter`, track the work in [Starter · Kanban](https://github.com/users/Daikozi/projects/2/views/1).
+When reusing this starter in a different repository, use that repository's issues and project.
+
+1. Before making a change, find the issue for the request or create one with the goal and acceptance criteria.
+   Reuse the same issue for follow-up work. Read-only questions do not need tickets.
+2. Prefix the issue title with `[ST-N]`, using the actual GitHub issue number after creation.
+   Confirm it appears in the project and move it to **En développement** when work starts.
+3. For repository changes, branch from up-to-date `main` as `st-N`. Never push directly to `main`.
+   Use the full issue title for the first commit and the pull request. Keep later commits descriptive.
+4. Verify the change. Open a PR to `main` with `Refs #N`, a summary and verification results.
+   Avoid closing keywords so the issue stays open through testing and validation.
+   For settings-only work, record the result on the issue without an empty PR.
+5. Move the issue to **En revue** and verify its position. Report the issue, PR and CI status.
+   Leave merging, validation and production for explicit follow-up. Respect requests to keep work local.
+
 ## Future CI work
 
 The current GitHub Actions workflow intentionally uses one `validate-and-build` job.

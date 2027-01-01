@@ -6,7 +6,7 @@
 
 La page d’accueil est volontairement minimale. Le projet fournit déjà l’App Router, TypeScript en mode strict, Tailwind CSS et Turbopack. Les [consignes pour les agents](AGENTS.md) et les contrôles de qualité accompagnent le code dès le premier changement.
 
-[Démarrage](#démarrage) · [Personnalisation](#personnalisation) · [Commandes](#commandes) · [CI et mises à jour](#ci-et-mises-à-jour)
+[Démarrage](#démarrage) · [Personnalisation](#personnalisation) · [Commandes](#commandes) · [Contribuer](#contribuer) · [CI et mises à jour](#ci-et-mises-à-jour)
 
 ## Démarrage
 
@@ -56,6 +56,20 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm validate`     | Vérifier le formatage, les règles ESLint et les types en une commande                    |
 | `pnpm build`        | Compiler l’application pour la production                                                |
 | `pnpm start`        | Servir localement la dernière compilation de production                                  |
+
+## Contribuer
+
+Chaque changement commence par une [issue GitHub](https://github.com/Daikozi/starter/issues) qui décrit le besoin et les critères de validation.
+Une fois le numéro attribué, reprenez-le dans le titre du ticket, le nom de branche et la pull request.
+
+| Pour l’issue #42                       | Exemple                        |
+| -------------------------------------- | ------------------------------ |
+| Ticket, premier commit et pull request | `[ST-42] Ajouter la recherche` |
+| Branche créée depuis `main`            | `st-42`                        |
+| Référence dans la description de la PR | `Refs #42`                     |
+
+Ouvrez la PR vers `main` et passez le ticket en revue. La branche est protégée et exige une CI réussie.
+Gardez le ticket ouvert pendant les tests et la validation, jusqu’à la mise en production effective.
 
 ## CI et mises à jour
 
