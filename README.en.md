@@ -81,6 +81,16 @@ Find elements by role and accessible name, as shown in the [home page rendering]
 
 Use end-to-end tests in a real browser for Next.js navigation, asynchronous Server Components and layout checks.
 
+### Mocking an API with MSW
+
+Both Vitest suites (`server` and `client`) intercept HTTP requests with MSW. Run `pnpm test tests/api.test.ts tests/greeting.test.tsx` to try the [Node.js](tests/api.test.ts) and [React](tests/greeting.test.tsx) scenarios without an external API.
+
+1. Add synthetic data and a typed HTTP handler to [tests/mocks/handlers.ts](tests/mocks/handlers.ts). Add the default handler to `handlers`. Component examples can reuse this module.
+2. In a test, import `server` from `@/tests/mocks/server` and the scenario from `@/tests/mocks/handlers`. Before the request, call `server.use(greetingNetworkError)` to simulate a network failure or `server.use(greetingSuccess(500))` to delay the response by 500 ms.
+3. Check the visible result. The [setup file](tests/setup-api.ts) restores the handlers after each test. An unhandled request fails the test even if the component catches the error.
+
+Keep mocks in tests and examples. Vitest uses MSW in Node.js, including when running with jsdom. No service worker is needed in `public/`.
+
 ### Test coverage
 
 Run `pnpm test:coverage` for a summary and open `coverage/index.html` to find uncovered lines. The same directory contains LCOV (`lcov.info`) and Cobertura (`cobertura-coverage.xml`) reports. Git ignores these files. The regular `pnpm test` command skips coverage collection.

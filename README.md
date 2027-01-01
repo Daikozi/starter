@@ -81,6 +81,16 @@ Recherchez les éléments par rôle et nom accessible, comme dans les exemples d
 
 Réservez les parcours de navigation Next.js, les composants serveur asynchrones et les vérifications de mise en page à des tests de bout en bout dans un navigateur réel.
 
+### Simuler une API avec MSW
+
+Les suites Vitest `server` et `client` interceptent les appels HTTP avec MSW. Lancez `pnpm test tests/api.test.ts tests/greeting.test.tsx` pour voir les scénarios [Node.js](tests/api.test.ts) et [React](tests/greeting.test.tsx) fonctionner sans API externe.
+
+1. Ajoutez les données fictives et le gestionnaire HTTP typé dans [tests/mocks/handlers.ts](tests/mocks/handlers.ts). Ajoutez la réponse par défaut à `handlers`. Ce module est réutilisable dans les exemples de composants.
+2. Dans un test, importez `server` depuis `@/tests/mocks/server` et le scénario depuis `@/tests/mocks/handlers`. Avant la requête, appelez `server.use(greetingNetworkError)` pour simuler une panne ou `server.use(greetingSuccess(500))` pour retarder la réponse de 500 ms.
+3. Vérifiez le résultat visible. Le [fichier de préparation](tests/setup-api.ts) rétablit les gestionnaires après chaque test. Une requête sans gestionnaire fait échouer le test, même si le composant intercepte l’erreur.
+
+Gardez les simulations dans les tests et les exemples. Vitest utilise MSW sous Node.js, y compris avec jsdom. Aucun service worker n’est nécessaire dans `public/`.
+
 ### Couverture des tests
 
 Lancez `pnpm test:coverage` pour afficher le résumé et ouvrez `coverage/index.html` pour repérer les lignes non exécutées. Le même dossier contient les rapports LCOV (`lcov.info`) et Cobertura (`cobertura-coverage.xml`). Git ignore ces fichiers. La commande `pnpm test` reste sans collecte de couverture.
