@@ -96,6 +96,18 @@ jobs:
         run: pnpm typecheck
       - *require-steps
 
+  knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *runtime
+      - *npm
+      - *install
+      - id: check
+        run: pnpm knip
+      - *require-steps
+
   vitest:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -152,7 +164,7 @@ jobs:
           pnpm exec chromatic --storybook-build-dir storybook-static
 
   production:
-    needs: [gitleaks, format, lint, typecheck, vitest, storybook]
+    needs: [gitleaks, format, lint, typecheck, knip, vitest, storybook]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -182,7 +194,7 @@ jobs:
   # Keep the check required by the main branch ruleset, even when production is skipped.
   validate-and-build:
     if: always()
-    needs: [gitleaks, format, lint, typecheck, vitest, storybook, production]
+    needs: [gitleaks, format, lint, typecheck, knip, vitest, storybook, production]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

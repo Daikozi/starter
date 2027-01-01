@@ -57,8 +57,9 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm format`          | Format files and sort imports                                               |
 | `pnpm format:check`    | Check formatting without changing files                                     |
 | `pnpm lint`            | Run ESLint. Add `--fix` to apply available fixes                            |
+| `pnpm knip`            | Find unused files, exports and dependencies                                 |
 | `pnpm typecheck`       | Generate Next.js route types and run the TypeScript compiler to check types |
-| `pnpm validate`        | Check formatting, lint rules and types in one command                       |
+| `pnpm validate`        | Check formatting, lint rules, types and unused code                         |
 | `pnpm test`            | Run the unit and component tests once with Vitest                           |
 | `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`      | Rerun affected tests as files change                                        |
@@ -68,6 +69,12 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm test:e2e:debug`  | Step through a scenario in the Playwright Inspector                         |
 | `pnpm build`           | Build the app for production                                                |
 | `pnpm start`           | Serve the latest production build locally                                   |
+
+### Find unused code
+
+Run `pnpm knip` to find unused files, exports and dependencies without modifying the project. Knip also runs in `pnpm validate` and before each push, after Gitleaks. Findings block the local push. In CI, the `knip` job checks the code in the PR and blocks the production build and merge if it fails.
+
+Knip discovers Next.js routes, stories, tests and scripts from project conventions and existing configuration files. If a file is loaded indirectly, check the entry points with `pnpm knip --debug` before proposing its removal in a separate PR.
 
 ### Organize components
 
@@ -178,9 +185,9 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`.
 
-1. Six jobs start in parallel. `gitleaks` scans incoming commits, `format` checks formatting, `lint` runs ESLint, `typecheck` checks types, `vitest` runs tests with coverage and `storybook` builds the stories for [visual review](#visual-regression-tests-with-chromatic).
-2. Once all six pass, `production` builds Next.js and runs Playwright against that build on a dedicated server on port 3100.
-3. The required `validate-and-build` check evaluates all seven results, even if the build was skipped. A skipped required step fails its job. A failed, skipped or cancelled job blocks merging.
+1. Seven jobs start in parallel. `gitleaks` scans incoming commits, `format` checks formatting, `lint` runs ESLint, `typecheck` checks types and `knip` finds unused code. `vitest` runs tests with coverage and `storybook` builds the stories for [visual review](#visual-regression-tests-with-chromatic).
+2. Once these checks pass, `production` builds Next.js and runs Playwright against that build on a dedicated server on port 3100.
+3. The required `validate-and-build` check evaluates all results, even if the build was skipped. A skipped required step fails its job. A failed, skipped or cancelled job blocks merging.
 
 In **Actions**, download `vitest-coverage` for the LCOV and Cobertura reports for seven days. If Playwright fails, available traces are kept in `playwright-traces` for three days. The HTML coverage report and the `.next` directory stay on the machine that generated them.
 
@@ -190,9 +197,7 @@ To check a branch based on `origin/main` locally, run these commands.
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
-pnpm format:check
-pnpm lint
-pnpm typecheck
+pnpm validate
 pnpm test:coverage
 pnpm build:storybook --stats-json
 pnpm build
@@ -200,7 +205,7 @@ pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
 
-To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all eight jobs on the PR, then check the merge commit’s `push` run in **Actions**.
+To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all nine jobs on the PR, then check the merge commit’s `push` run in **Actions**.
 
 ### Renovate policy
 

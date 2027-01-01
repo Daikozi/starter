@@ -61,6 +61,7 @@ On a fresh clone, pnpm activates Husky. Check that `git config --get core.hooksP
 
 - **Before a commit**, Gitleaks scans staged changes. Then lint-staged runs ESLint and Prettier on JS, TS and TSX files and Prettier on Markdown, JSON, CSS and YAML files. Gitleaks checks the index again after fixes. Review the result with `git diff --cached` if a check fails.
 - **Before a push**, Gitleaks scans each outgoing commit range. For a new branch or an unknown remote tip, it scans all history reachable from the local ref. For a shallow clone, run `git fetch --unshallow` first.
+  Knip then checks the working tree, including uncommitted changes. If it blocks the push, run `pnpm knip` to reproduce the findings. CI repeats the check on the pushed code.
 
 ### Secrets
 
