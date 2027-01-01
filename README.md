@@ -57,6 +57,7 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm typecheck`      | Générer les types des routes Next.js et vérifier TypeScript                              |
 | `pnpm validate`       | Vérifier le formatage, les règles ESLint et les types en une commande                    |
 | `pnpm test`           | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
+| `pnpm test:coverage`  | Mesurer la couverture du code applicatif avec Vitest et V8                               |
 | `pnpm test:watch`     | Relancer les tests concernés à chaque modification                                       |
 | `pnpm test:e2e`       | Tester l’application dans Chromium avec Playwright                                       |
 | `pnpm test:e2e:debug` | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
@@ -79,6 +80,16 @@ Avant chaque test, Vitest efface l’historique des appels des mocks et restaure
 Recherchez les éléments par rôle et nom accessible, comme dans les exemples de [rendu de la page d’accueil](tests/home.test.tsx) et de [navigation au clavier](tests/keyboard.test.tsx).
 
 Réservez les parcours de navigation Next.js, les composants serveur asynchrones et les vérifications de mise en page à des tests de bout en bout dans un navigateur réel.
+
+### Couverture des tests
+
+Lancez `pnpm test:coverage` pour afficher le résumé et ouvrez `coverage/index.html` pour repérer les lignes non exécutées. Le même dossier contient les rapports LCOV (`lcov.info`) et Cobertura (`cobertura-coverage.xml`). Git ignore ces fichiers. La commande `pnpm test` reste sans collecte de couverture.
+
+La [configuration Vitest](vitest.config.ts) inclut les modules JavaScript et TypeScript de l’application, même ceux qu’aucun test n’importe. Elle exclut notamment les tests, les scripts d’outillage, les configurations et le code généré. Les parcours Playwright ne contribuent pas à cette mesure.
+
+Au départ, Vitest couvre **40 % des lignes et des instructions** (2 sur 5) et **50 % des fonctions** (1 sur 2). Les tests exécutent `app/page.tsx` et laissent `app/layout.tsx` à 0 %. Les 100 % affichés pour les branches correspondent à 0 branche sur 0.
+
+Pour la revue, nous proposons de maintenir au moins 40 % des lignes et des instructions et 50 % des fonctions. Ces seuils sont indicatifs. Réévaluez-les dès que l’application s’étoffe et fixez un seuil pour les branches après les premières conditions testables.
 
 ### Tests de bout en bout
 

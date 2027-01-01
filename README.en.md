@@ -57,6 +57,7 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm typecheck`      | Generate Next.js route types and run the TypeScript compiler to check types |
 | `pnpm validate`       | Check formatting, lint rules and types in one command                       |
 | `pnpm test`           | Run the unit and component tests once with Vitest                           |
+| `pnpm test:coverage`  | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`     | Rerun affected tests as files change                                        |
 | `pnpm test:e2e`       | Test the application in Chromium with Playwright                            |
 | `pnpm test:e2e:debug` | Step through a scenario in the Playwright Inspector                         |
@@ -79,6 +80,16 @@ Before each test, Vitest clears mock call histories and restores methods replace
 Find elements by role and accessible name, as shown in the [home page rendering](tests/home.test.tsx) and [keyboard navigation](tests/keyboard.test.tsx) examples.
 
 Use end-to-end tests in a real browser for Next.js navigation, asynchronous Server Components and layout checks.
+
+### Test coverage
+
+Run `pnpm test:coverage` for a summary and open `coverage/index.html` to find uncovered lines. The same directory contains LCOV (`lcov.info`) and Cobertura (`cobertura-coverage.xml`) reports. Git ignores these files. The regular `pnpm test` command skips coverage collection.
+
+The [Vitest configuration](vitest.config.ts) includes JavaScript and TypeScript application modules even when no test imports them. It excludes tests, tooling scripts, configuration files and generated code. Playwright runs do not contribute to Vitest coverage.
+
+The baseline is **40% of lines and statements** (2 of 5) and **50% of functions** (1 of 2). Tests exercise `app/page.tsx` and leave `app/layout.tsx` at 0%. The reported 100% branch coverage represents 0 branches out of 0.
+
+For code review, we suggest keeping lines and statements at or above 40% and functions at or above 50%. These thresholds are advisory. Revisit them as the application grows and set a branch threshold once the code contains testable conditions.
 
 ### End-to-end tests
 
