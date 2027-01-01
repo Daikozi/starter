@@ -62,6 +62,7 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm test`            | Run the unit and component tests once with Vitest                           |
 | `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`      | Rerun affected tests as files change                                        |
+| `pnpm test:a11y`       | Check page accessibility with axe-core and Playwright                       |
 | `pnpm test:e2e`        | Test the application in Chromium with Playwright                            |
 | `pnpm test:e2e:debug`  | Step through a scenario in the Playwright Inspector                         |
 | `pnpm build`           | Build the app for production                                                |
@@ -143,6 +144,19 @@ pnpm test:e2e
 [Playwright](playwright.config.ts) reuses the local server at `http://127.0.0.1:3000` or runs `pnpm dev` if the port is free. The [home page scenario](e2e/home.spec.ts) checks that the page responds and “Hello world!” is visible in the main content. Update it when you customize the page.
 
 Open the report with `pnpm exec playwright show-report`. If a test fails, open the trace from the report or run `pnpm exec playwright show-trace path/to/trace.zip`. Traces exclude screenshots, DOM snapshots, source files and attachments. Actions and error messages may contain input values. Use synthetic data only.
+
+### Page accessibility
+
+After installing Chromium, run `pnpm test:a11y` to select Playwright tests tagged `@a11y`. The [home page test](e2e/home.spec.ts) checks the entire `/` page with the default axe-core rules. These tests also run as part of `pnpm test:e2e` and fail CI on violations.
+
+The terminal shows the rule, the affected selector and a suggested fix. Run `pnpm exec playwright show-report`, open the test and inspect the `axe-results.json` attachment. Entries under `violations` fail the test. Entries under `incomplete` need human review.
+
+To cover another state, tag a test with `@a11y`, wait for the expected content to be visible and call [`await expectAccessible(page)`](e2e/accessibility.ts). No exceptions are configured. If an exception becomes necessary, limit it to the affected rule and element and document the reason and tracking issue in the test.
+
+Complement the automated scan with these manual checks on the production build.
+
+- **Keyboard and focus** — Navigate controls with Tab and Shift + Tab. Check for visible focus, logical order and keyboard traps. Try Enter, Space and Escape where applicable. The starter home page has no interactive controls.
+- **Screen reader** — With VoiceOver or NVDA, navigate to the main landmark and check that “Hello world!” is announced as a level-one heading. For interactive flows, also check names, states and error messages.
 
 ## Contributing
 
