@@ -6,7 +6,7 @@
 
 The home page is deliberately minimal. The starter includes the App Router, TypeScript in strict mode, Tailwind CSS and Turbopack. It also comes with [instructions for coding agents](AGENTS.md) and quality checks you can run from your first change.
 
-[Getting started](#getting-started) · [Customization](#customization) · [Commands](#commands) · [Contributing](#contributing) · [CI and dependency updates](#ci-and-dependency-updates)
+[Getting started](#getting-started) · [Customization](#customization) · [Commands](#commands) · [Contributing](#contributing) · [CI and dependency updates](#ci-and-dependency-updates) · [License](#license)
 
 ## Getting started
 
@@ -59,17 +59,8 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 
 ## Contributing
 
-Start each change with a [GitHub issue](https://github.com/Daikozi/starter/issues) describing the goal and acceptance criteria.
-Once GitHub assigns a number, use it in the issue title, branch name and pull request.
-
-| For issue #42                              | Example              |
-| ------------------------------------------ | -------------------- |
-| Issue, first commit and pull request title | `[ST-42] Add search` |
-| Branch created from `main`                 | `st-42`              |
-| Reference in the PR description            | `Refs #42`           |
-
-Open the PR against `main` and move the issue to **En revue** (in review). The protected branch requires CI to pass.
-Keep the issue open through testing and validation until the change is live in production.
+Have a fix, an idea or a documentation improvement? Start with the [GitHub issues](https://github.com/Daikozi/starter/issues).
+The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, check your changes and open a pull request.
 
 ## CI and dependency updates
 
@@ -104,3 +95,7 @@ Regular updates must be at least **14 days** old. [pnpm](pnpm-workspace.yaml) ap
 Renovate handles merges directly. GitHub’s native auto-merge setting can stay off.
 
 </details>
+
+## License
+
+This starter is available under the [MIT License](LICENSE). If you redistribute a copy or a substantial portion of the starter, keep the copyright notices and license text.
