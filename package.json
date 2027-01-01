@@ -2,10 +2,25 @@
   "name": "starter",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "pnpm": "12.10.1"
+  },
+  "volta": {
+    "node": "24.18.0",
+    "npm": "11.16.0"
+  },
   "scripts": {
+    "preinstall": "node scripts/check-env.mjs",
+    "predev": "node scripts/check-env.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/check-env.mjs",
     "build": "next build",
+    "prestart": "node scripts/check-env.mjs",
     "start": "next start",
+    "prelint": "node scripts/check-env.mjs",
     "lint": "eslint"
   },
   "dependencies": {

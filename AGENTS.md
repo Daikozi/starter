@@ -1,3 +1,7 @@
+## Package manager
+
+Use pnpm for dependencies and scripts. Keep `pnpm-lock.yaml` as the only lockfile.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

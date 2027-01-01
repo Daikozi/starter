@@ -2,21 +2,20 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use the exact Node.js, npm and pnpm versions listed in `package.json` under `engines`.
+Volta selects Node.js and npm automatically. With nvm, run `nvm install` and `nvm use` from the project root.
+Use pnpm for all project commands. The install and project scripts check all three versions.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+Run `pnpm lint` to check the code and `pnpm build` to create a production build.
 
 ## Learn More
 
