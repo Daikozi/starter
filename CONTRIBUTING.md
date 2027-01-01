@@ -27,6 +27,10 @@ Utilisez le numéro attribué par GitHub dans le dépôt d’origine. Pour l’i
 
 Si vous ne pouvez pas renommer le ticket, reprenez son titre avec le préfixe dans le premier commit et la pull request. Les commits suivants peuvent décrire chaque correction séparément.
 
+Sur `st-42`, le hook `commit-msg` utilise Commitlint pour vérifier hors ligne que la première ligne du premier commit commence par `[ST-42] ` et contient un titre. Il s’appuie sur les références locales de `main` et ignore les commits de fusion. Les commits suivants peuvent porter un titre libre, par exemple `Corriger la navigation au clavier`.
+
+Lors de la revue, comparez le titre complet du premier commit et celui de la PR avec le ticket GitHub, en particulier après un `amend` ou un `rebase`. Le hook ne consulte pas GitHub et ne contrôle pas rétroactivement les messages réécrits.
+
 ## 3. Préparer la branche
 
 Sans accès en écriture, [créez un fork](https://github.com/Daikozi/starter/fork). Remplacez `VOTRE-COMPTE` par votre identifiant et `42` par le numéro de l’issue.

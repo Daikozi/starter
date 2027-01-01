@@ -27,6 +27,10 @@ Use the issue number assigned by GitHub in the upstream repository. For issue **
 
 If you cannot rename the issue, add the prefix to its title when writing the first commit and pull request. Later commits can describe individual changes.
 
+On `st-42`, the `commit-msg` hook runs Commitlint offline to check that the first line of the first commit starts with `[ST-42] ` and includes a title. It uses local references to `main` and ignores merge commits. Later commits can use a descriptive title such as `Fix keyboard navigation`.
+
+During review, compare the full first commit title and the PR title with the GitHub issue, especially after an `amend` or `rebase`. The hook does not contact GitHub or retroactively check rewritten messages.
+
 ## 3. Prepare your branch
 
 If you do not have write access, [create a fork](https://github.com/Daikozi/starter/fork). Replace `YOUR-USERNAME` with your GitHub username and `42` with the issue number.
