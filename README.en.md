@@ -63,6 +63,7 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`      | Rerun affected tests as files change                                        |
 | `pnpm test:a11y`       | Check page accessibility with axe-core and Playwright                       |
+| `pnpm test:visual`     | Publish Storybook to Chromatic for visual comparisons (token required)      |
 | `pnpm test:e2e`        | Test the application in Chromium with Playwright                            |
 | `pnpm test:e2e:debug`  | Step through a scenario in the Playwright Inspector                         |
 | `pnpm build`           | Build the app for production                                                |
@@ -158,6 +159,16 @@ Complement the automated scan with these manual checks on the production build.
 - **Keyboard and focus** — Navigate controls with Tab and Shift + Tab. Check for visible focus, logical order and keyboard traps. Try Enter, Space and Escape where applicable. The starter home page has no interactive controls.
 - **Screen reader** — With VoiceOver or NVDA, navigate to the main landmark and check that “Hello world!” is announced as a level-one heading. For interactive flows, also check names, states and error messages.
 
+### Visual regression tests with Chromatic
+
+CI builds Storybook even without a Chromatic account. Once enabled, [Chromatic](https://www.chromatic.com/docs/github-actions/) compares rendered stories, including `Pages/Home`, with their baselines. Playwright still covers user flows and page accessibility.
+
+1. Link your GitHub repository to a Chromatic project. Under **Settings → Secrets and variables → Actions**, add the repository secret `CHROMATIC_PROJECT_TOKEN`. Keep its value out of Git.
+2. Run CI on `main` to establish the initial baselines. CI publishes Storybook on pushes to `main` and on same-repository PRs. Fork and Dependabot PRs never publish.
+3. If a change is detected, follow the Chromatic link from the PR checks or the `storybook` job logs. Fix the regression and push the fix, or accept intentional changes in Chromatic and rerun the failed jobs. CI never accepts changes on your behalf.
+
+To publish from your machine, set `CHROMATIC_PROJECT_TOKEN` in your environment and run `pnpm test:visual`. To test stories locally without publishing, run `pnpm test:storybook`.
+
 ## Contributing
 
 Have a fix, an idea or a documentation improvement? Start with the [GitHub issues](https://github.com/Daikozi/starter/issues).
@@ -167,9 +178,9 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`.
 
-1. Five jobs start in parallel. `gitleaks` scans incoming commits, `format` checks formatting, `lint` runs ESLint, `typecheck` checks types and `vitest` runs tests with coverage.
-2. Once all five pass, `production` builds Next.js and runs Playwright against that build on a dedicated server on port 3100.
-3. The required `validate-and-build` check evaluates all six results, even if the build was skipped. A skipped required step fails its job. A failed, skipped or cancelled job blocks merging.
+1. Six jobs start in parallel. `gitleaks` scans incoming commits, `format` checks formatting, `lint` runs ESLint, `typecheck` checks types, `vitest` runs tests with coverage and `storybook` builds the stories for [visual review](#visual-regression-tests-with-chromatic).
+2. Once all six pass, `production` builds Next.js and runs Playwright against that build on a dedicated server on port 3100.
+3. The required `validate-and-build` check evaluates all seven results, even if the build was skipped. A skipped required step fails its job. A failed, skipped or cancelled job blocks merging.
 
 In **Actions**, download `vitest-coverage` for the LCOV and Cobertura reports for seven days. If Playwright fails, available traces are kept in `playwright-traces` for three days. The HTML coverage report and the `.next` directory stay on the machine that generated them.
 
@@ -183,12 +194,13 @@ pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test:coverage
+pnpm build:storybook --stats-json
 pnpm build
 pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
 
-To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all seven jobs on the PR, then check the merge commit’s `push` run in **Actions**.
+To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all eight jobs on the PR, then check the merge commit’s `push` run in **Actions**.
 
 ### Renovate policy
 

@@ -117,8 +117,42 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Keep Chromatic's history tied to the actual PR commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - *runtime
+      - *npm
+      - *install
+      - id: build
+        run: pnpm build:storybook --stats-json
+      - *require-steps
+      - name: Compare stories with Chromatic
+        if: >-
+          github.event_name == 'push' ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]')
+        env:
+          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          CHROMATIC_BRANCH: ${{ github.head_ref || github.ref_name }}
+          CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHROMATIC_SLUG: ${{ github.repository }}
+        run: |
+          if [ -z "$CHROMATIC_PROJECT_TOKEN" ]; then
+            echo "Chromatic skipped. No project token configured." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          pnpm exec chromatic --storybook-build-dir storybook-static
+
   production:
-    needs: [gitleaks, format, lint, typecheck, vitest]
+    needs: [gitleaks, format, lint, typecheck, vitest, storybook]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -148,7 +182,7 @@ jobs:
   # Keep the check required by the main branch ruleset, even when production is skipped.
   validate-and-build:
     if: always()
-    needs: [gitleaks, format, lint, typecheck, vitest, production]
+    needs: [gitleaks, format, lint, typecheck, vitest, storybook, production]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
