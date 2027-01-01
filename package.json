@@ -64,6 +64,9 @@
     "*.{js,ts,tsx}": [
       "eslint --cache --fix",
       "prettier --write"
+    ],
+    "*.{md,json,css,yml,yaml}": [
+      "prettier --write"
     ]
   }
 }
