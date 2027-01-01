@@ -1,1 +1,4 @@
+# Check before tools can print code excerpts, then verify the final index after fixes.
+node scripts/gitleaks.js staged
 lint-staged
+node scripts/gitleaks.js staged

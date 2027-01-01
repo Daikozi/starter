@@ -28,6 +28,8 @@ pnpm dev
 
 Ouvrez [localhost:3000](http://localhost:3000), puis remplacez « Hello world! » dans [app/page.tsx](app/page.tsx). La page se met à jour automatiquement.
 
+Avant le premier commit, lancez `pnpm secrets:install` pour installer Gitleaks dans le projet. Le [guide des hooks Git](CONTRIBUTING.md#hooks-git) décrit les contrôles avant commit et push.
+
 ## Personnalisation
 
 | Pour modifier…                                | Commencez par…                                                                        |
@@ -64,10 +66,12 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 ## CI et mises à jour
 
-Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Il s’exécute sur les pull requests et sur chaque push vers `main`. Pour reproduire la CI en local, lancez ces commandes dans l’ordre.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Il analyse les commits des pull requests et des pushs vers `main` avec Gitleaks avant la validation et le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm secrets:install
+node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 pnpm validate
 pnpm build
 ```
