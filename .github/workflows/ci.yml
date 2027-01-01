@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
@@ -33,6 +34,13 @@ jobs:
             npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/npm" "npm@$version"
             echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
           fi
+      - name: Scan incoming commits for secrets
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node scripts/gitleaks.js install
+          node scripts/gitleaks.js range "$BASE_SHA" "$HEAD_SHA"
       - run: pnpm install --frozen-lockfile
       - run: pnpm validate
       - run: pnpm build

@@ -29,7 +29,9 @@
     "format:check": "prettier --check .",
     "pretypecheck": "next typegen",
     "typecheck": "tsc",
-    "validate": "pnpm format:check && pnpm lint && pnpm typecheck"
+    "validate": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "secrets:install": "node scripts/gitleaks.js install",
+    "secrets:check": "node scripts/gitleaks.js staged"
   },
   "dependencies": {
     "next": "16.5.3",

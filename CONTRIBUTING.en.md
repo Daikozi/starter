@@ -45,6 +45,7 @@ Follow the [setup instructions in the README](README.en.md#getting-started), the
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm secrets:install
 pnpm dev
 ```
 
@@ -53,6 +54,17 @@ pnpm dev
 ### Git hooks
 
 On a fresh clone, pnpm activates Husky. Check that `git config --get core.hooksPath` returns `.husky/_`. If hooks are missing, run `pnpm run prepare`. If only VS Code fails, check that its Git environment can find Node.js. You can initialize your version manager in `~/.config/husky/init.sh`.
+
+- **Before a commit**, Gitleaks scans staged changes. Then lint-staged runs ESLint and Prettier on JS, TS and TSX files and Prettier on Markdown, JSON, CSS and YAML files. Gitleaks checks the index again after fixes. Review the result with `git diff --cached` if a check fails.
+- **Before a push**, Gitleaks scans each outgoing commit range. For a new branch or an unknown remote tip, it scans all history reachable from the local ref. For a shallow clone, run `git fetch --unshallow` first.
+
+### Secrets
+
+`pnpm secrets:install` downloads the Gitleaks version pinned in [the script](scripts/gitleaks.js), verifies the SHA-256 checksum and uses `tar` to extract the binary into the local `node_modules` cache. Run it again after clearing the cache or changing versions. `pnpm secrets:check` scans only staged changes without modifying them.
+
+If a check flags a secret, remove it from the index and **every affected commit** before retrying. If it was exposed, revoke it immediately with the provider, generate a replacement and notify maintainers privately. Keep sensitive values out of issues.
+
+Local hooks can be disabled and no scanner detects every secret. CI also scans PR commits and pushes to `main`. Keep secrets in local files ignored by Git and reserve `NEXT_PUBLIC_*` for public data.
 
 ### Local review
 

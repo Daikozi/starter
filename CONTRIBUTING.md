@@ -45,6 +45,7 @@ Suivez les [prérequis du README](README.md#démarrage), puis lancez le projet.
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm secrets:install
 pnpm dev
 ```
 
@@ -53,6 +54,17 @@ pnpm dev
 ### Hooks Git
 
 Sur un clone neuf, pnpm active Husky. Vérifiez que `git config --get core.hooksPath` renvoie `.husky/_`. Si les hooks sont absents, lancez `pnpm run prepare`. Si seul VS Code échoue, vérifiez que son environnement Git trouve Node.js. Vous pouvez initialiser votre gestionnaire de versions dans `~/.config/husky/init.sh`.
+
+- **Avant le commit**, Gitleaks analyse les changements indexés. Puis lint-staged applique ESLint et Prettier aux fichiers JS, TS et TSX, et Prettier aux fichiers Markdown, JSON, CSS et YAML. Gitleaks vérifie à nouveau l’index après les corrections. Relisez le résultat avec `git diff --cached` si une vérification échoue.
+- **Avant le push**, Gitleaks vérifie chaque plage de commits sortants. Pour une nouvelle branche ou une référence distante inconnue, il parcourt tout l’historique accessible depuis la référence locale. Sur un clone superficiel, lancez d’abord `git fetch --unshallow`.
+
+### Secrets
+
+`pnpm secrets:install` télécharge la version de Gitleaks fixée dans [le script](scripts/gitleaks.js), vérifie l’empreinte SHA-256 et extrait le binaire avec `tar` dans le cache local de `node_modules`. Relancez cette commande si le cache a été supprimé ou si la version change. `pnpm secrets:check` vérifie uniquement les changements indexés, sans les modifier.
+
+En cas d’alerte, retirez la valeur de l’index et de **chaque commit concerné** avant de réessayer. Si elle a été exposée, révoquez-la immédiatement auprès du fournisseur, générez une nouvelle valeur et prévenez les responsables en privé. Ne copiez aucune valeur sensible dans un ticket.
+
+Les contrôles locaux peuvent être désactivés et aucun détecteur ne reconnaît tous les secrets. La CI analyse aussi les commits des PR et les pushs sur `main`. Conservez les secrets dans des fichiers locaux ignorés par Git et réservez `NEXT_PUBLIC_*` aux données publiques.
 
 ### Revue locale
 
