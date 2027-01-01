@@ -63,6 +63,7 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm test:coverage`   | Mesurer la couverture du code applicatif avec Vitest et V8                               |
 | `pnpm test:watch`      | Relancer les tests concernés à chaque modification                                       |
 | `pnpm test:a11y`       | Analyser l’accessibilité des pages avec axe-core et Playwright                           |
+| `pnpm test:visual`     | Publier Storybook sur Chromatic pour comparer les rendus (jeton requis)                  |
 | `pnpm test:e2e`        | Tester l’application dans Chromium avec Playwright                                       |
 | `pnpm test:e2e:debug`  | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
 | `pnpm build`           | Compiler l’application pour la production                                                |
@@ -158,6 +159,16 @@ Complétez l’analyse automatique par ces vérifications manuelles sur le build
 - **Clavier et focus** — Parcourez les contrôles avec Tab et Maj + Tab. Vérifiez que le focus reste visible, suit un ordre logique et ne se bloque pas. Testez Entrée, Espace et Échap selon le contrôle. L’accueil initial ne contient aucun contrôle interactif.
 - **Lecteur d’écran** — Avec VoiceOver ou NVDA, rejoignez le repère principal et vérifiez que « Hello world! » est annoncé comme titre de niveau 1. Pour les parcours interactifs, vérifiez aussi les noms, les états et les messages d’erreur.
 
+### Régressions visuelles avec Chromatic
+
+La CI compile Storybook même sans compte Chromatic. Une fois activé, [Chromatic](https://www.chromatic.com/docs/github-actions/) compare le rendu des stories, dont `Pages/Home`, avec leurs références. Playwright reste chargé des parcours et de l’accessibilité des pages.
+
+1. Associez votre dépôt GitHub à un projet Chromatic. Dans **Settings → Secrets and variables → Actions**, ajoutez le secret de dépôt `CHROMATIC_PROJECT_TOKEN`. Gardez sa valeur hors de Git.
+2. Exécutez la CI sur `main` pour établir les premières références. La CI publie ensuite Storybook sur les pushs vers `main` et les PR internes. Les PR de forks et de Dependabot ne publient rien.
+3. En cas d’écart, ouvrez le lien Chromatic depuis les contrôles de la PR ou les logs du job `storybook`. Corrigez la régression et poussez le correctif, ou acceptez les différences voulues dans Chromatic puis relancez les jobs en échec. La CI n’accepte aucun changement à votre place.
+
+Pour publier depuis votre machine, définissez `CHROMATIC_PROJECT_TOKEN` dans votre environnement puis lancez `pnpm test:visual`. Pour vérifier les stories localement sans publication, utilisez `pnpm test:storybook`.
+
 ## Contribuer
 
 Une correction, une idée ou une amélioration de la documentation ? Commencez par les [issues GitHub](https://github.com/Daikozi/starter/issues).
@@ -167,9 +178,9 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 Le [workflow GitHub Actions](.github/workflows/ci.yml) s’exécute sur les pull requests et les pushs vers `main`.
 
-1. Cinq jobs démarrent en parallèle. `gitleaks` analyse les commits entrants, `format` vérifie le formatage, `lint` exécute ESLint, `typecheck` vérifie les types et `vitest` lance les tests avec la couverture.
-2. Après cinq succès, `production` compile Next.js et lance Playwright sur ce build avec un serveur dédié au port 3100.
-3. Le contrôle obligatoire `validate-and-build` vérifie les six résultats, même si le build a été ignoré. Une étape requise ignorée fait échouer son job. Un job en échec, ignoré ou annulé empêche la fusion.
+1. Six jobs démarrent en parallèle. `gitleaks` analyse les commits entrants, `format` vérifie le formatage, `lint` exécute ESLint, `typecheck` vérifie les types, `vitest` lance les tests avec la couverture et `storybook` compile les stories pour la [revue visuelle](#régressions-visuelles-avec-chromatic).
+2. Après six succès, `production` compile Next.js et lance Playwright sur ce build avec un serveur dédié au port 3100.
+3. Le contrôle obligatoire `validate-and-build` vérifie les sept résultats, même si le build a été ignoré. Une étape requise ignorée fait échouer son job. Un job en échec, ignoré ou annulé empêche la fusion.
 
 Dans **Actions**, téléchargez `vitest-coverage` pour consulter les rapports LCOV et Cobertura pendant sept jours. En cas d’échec de Playwright, les traces disponibles sont conservées trois jours dans `playwright-traces`. Le rapport HTML de couverture et le dossier `.next` restent sur la machine qui les génère.
 
@@ -183,12 +194,13 @@ pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test:coverage
+pnpm build:storybook --stats-json
 pnpm build
 pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
 
-Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les sept jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
+Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les huit jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
 
 ### Politique Renovate
 
