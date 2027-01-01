@@ -62,6 +62,7 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm test`            | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
 | `pnpm test:coverage`   | Mesurer la couverture du code applicatif avec Vitest et V8                               |
 | `pnpm test:watch`      | Relancer les tests concernés à chaque modification                                       |
+| `pnpm test:a11y`       | Analyser l’accessibilité des pages avec axe-core et Playwright                           |
 | `pnpm test:e2e`        | Tester l’application dans Chromium avec Playwright                                       |
 | `pnpm test:e2e:debug`  | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
 | `pnpm build`           | Compiler l’application pour la production                                                |
@@ -143,6 +144,19 @@ pnpm test:e2e
 [Playwright](playwright.config.ts) réutilise le serveur local sur `http://127.0.0.1:3000` ou démarre `pnpm dev` si le port est libre. Le [scénario d’accueil](e2e/home.spec.ts) vérifie que la page répond et que le message « Hello world! » est visible dans la zone principale. Adaptez-le lorsque vous personnalisez la page.
 
 Ouvrez le rapport avec `pnpm exec playwright show-report`. En cas d’échec, ouvrez la trace depuis le rapport ou lancez `pnpm exec playwright show-trace chemin/vers/trace.zip`. Les traces excluent les captures d’écran, les instantanés du DOM, les sources et les pièces jointes. Les actions et les messages d’erreur peuvent contenir des valeurs saisies. Utilisez uniquement des données fictives.
+
+### Accessibilité des pages
+
+Après l’installation de Chromium, lancez `pnpm test:a11y` pour exécuter les scénarios Playwright marqués `@a11y`. Le [test d’accueil](e2e/home.spec.ts) analyse toute la page `/` avec les règles par défaut d’axe-core. Ces scénarios font aussi partie de `pnpm test:e2e` et bloquent la CI en cas de violation.
+
+Le terminal indique la règle, le sélecteur concerné et une piste de correction. Dans `pnpm exec playwright show-report`, ouvrez le test puis la pièce jointe `axe-results.json`. Les entrées `violations` font échouer le test. Les entrées `incomplete` demandent une vérification humaine.
+
+Pour couvrir un autre état, ajoutez un test marqué `@a11y`, attendez que le contenu attendu soit visible puis appelez [`await expectAccessible(page)`](e2e/accessibility.ts). Aucune exception n’est configurée. Si une exception devient nécessaire, limitez-la à la règle et à l’élément concernés et documentez sa justification et le ticket de suivi dans le test.
+
+Complétez l’analyse automatique par ces vérifications manuelles sur le build de production.
+
+- **Clavier et focus** — Parcourez les contrôles avec Tab et Maj + Tab. Vérifiez que le focus reste visible, suit un ordre logique et ne se bloque pas. Testez Entrée, Espace et Échap selon le contrôle. L’accueil initial ne contient aucun contrôle interactif.
+- **Lecteur d’écran** — Avec VoiceOver ou NVDA, rejoignez le repère principal et vérifiez que « Hello world! » est annoncé comme titre de niveau 1. Pour les parcours interactifs, vérifiez aussi les noms, les états et les messages d’erreur.
 
 ## Contribuer
 

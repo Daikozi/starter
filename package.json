@@ -34,6 +34,7 @@
     "test:coverage": "vitest run --coverage --project=!storybook",
     "test:watch": "vitest --watch --project=!storybook",
     "test:storybook": "vitest run --project storybook",
+    "test:a11y": "playwright test --grep @a11y",
     "test:e2e": "playwright test",
     "test:e2e:debug": "playwright test --debug",
     "storybook": "storybook dev",
@@ -47,6 +48,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@commitlint/cli": "21.3.0",
     "@eslint/js": "9.39.5",
     "@next/eslint-plugin-next": "16.4.6",

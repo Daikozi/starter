@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 
 import { Default } from './Home.stories'
 
@@ -7,5 +7,5 @@ it('displays the greeting in the main content', async () => {
 
   const main = screen.getByRole('main')
   expect(main).toBeVisible()
-  expect(main).toHaveTextContent('Hello world!')
+  expect(within(main).getByRole('heading', { level: 1, name: 'Hello world!' })).toBeVisible()
 })
