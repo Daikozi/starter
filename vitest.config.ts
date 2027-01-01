@@ -15,6 +15,18 @@ export default defineConfig({
     globals: true,
     clearMocks: true,
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcovonly', 'cobertura'],
+      include: ['**/*.?(c|m)[jt]s?(x)'],
+      exclude: [
+        ...exclude,
+        '{scripts,public,.storybook}/**',
+        '**/{tests,__tests__,__mocks__,__fixtures__}/**',
+        '**/*.{test,spec,stories,config}.*',
+        '**/*.d.?(c|m)ts',
+      ],
+    },
     projects: [
       {
         extends: true,
