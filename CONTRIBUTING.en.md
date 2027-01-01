@@ -50,6 +50,12 @@ pnpm dev
 
 ## 4. Check your changes
 
+### Git hooks
+
+On a fresh clone, pnpm activates Husky. Check that `git config --get core.hooksPath` returns `.husky/_`. If hooks are missing, run `pnpm run prepare`. If only VS Code fails, check that its Git environment can find Node.js. You can initialize your version manager in `~/.config/husky/init.sh`.
+
+### Local review
+
 - Keep the PR focused on the issue. Use pnpm and include `pnpm-lock.yaml` when dependencies change.
 - When editing a bilingual page, update both versions.
 - Explain how to reproduce the behavior you fixed. Add an automated test if the project already has suitable tooling.
