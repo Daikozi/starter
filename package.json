@@ -16,6 +16,7 @@
   },
   "scripts": {
     "preinstall": "node scripts/check-env.js",
+    "prepare": "husky",
     "predev": "node scripts/check-env.js",
     "dev": "next dev",
     "prebuild": "node scripts/check-env.js",
@@ -52,6 +53,7 @@
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-storybook": "10.6.7",
+    "husky": "9.1.7",
     "lint-staged": "17.6.1",
     "prettier": "3.10.1",
     "tailwindcss": "4.3.3",
