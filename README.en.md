@@ -48,18 +48,20 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 
 ## Commands
 
-| Command             | What it does                                                                |
-| ------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`          | Start the development server                                                |
-| `pnpm format`       | Format files and sort imports                                               |
-| `pnpm format:check` | Check formatting without changing files                                     |
-| `pnpm lint`         | Run ESLint. Add `--fix` to apply available fixes                            |
-| `pnpm typecheck`    | Generate Next.js route types and run the TypeScript compiler to check types |
-| `pnpm validate`     | Check formatting, lint rules and types in one command                       |
-| `pnpm test`         | Run the unit and component tests once with Vitest                           |
-| `pnpm test:watch`   | Rerun affected tests as files change                                        |
-| `pnpm build`        | Build the app for production                                                |
-| `pnpm start`        | Serve the latest production build locally                                   |
+| Command               | What it does                                                                |
+| --------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`            | Start the development server                                                |
+| `pnpm format`         | Format files and sort imports                                               |
+| `pnpm format:check`   | Check formatting without changing files                                     |
+| `pnpm lint`           | Run ESLint. Add `--fix` to apply available fixes                            |
+| `pnpm typecheck`      | Generate Next.js route types and run the TypeScript compiler to check types |
+| `pnpm validate`       | Check formatting, lint rules and types in one command                       |
+| `pnpm test`           | Run the unit and component tests once with Vitest                           |
+| `pnpm test:watch`     | Rerun affected tests as files change                                        |
+| `pnpm test:e2e`       | Test the application in Chromium with Playwright                            |
+| `pnpm test:e2e:debug` | Step through a scenario in the Playwright Inspector                         |
+| `pnpm build`          | Build the app for production                                                |
+| `pnpm start`          | Serve the latest production build locally                                   |
 
 ### Unit and component tests
 
@@ -78,6 +80,19 @@ Find elements by role and accessible name, as shown in the [home page rendering]
 
 Use end-to-end tests in a real browser for Next.js navigation, asynchronous Server Components and layout checks.
 
+### End-to-end tests
+
+Install Chromium after the first `pnpm install` and after each Playwright update.
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+[Playwright](playwright.config.ts) reuses the local server at `http://127.0.0.1:3000` or runs `pnpm dev` if the port is free. The [home page scenario](e2e/home.spec.ts) checks that the page responds and “Hello world!” is visible in the main content. Update it when you customize the page.
+
+Open the report with `pnpm exec playwright show-report`. If a test fails, open the trace from the report or run `pnpm exec playwright show-trace path/to/trace.zip`. Traces exclude screenshots, DOM snapshots, source files and attachments. Actions and error messages may contain input values. Use synthetic data only.
+
 ## Contributing
 
 Have a fix, an idea or a documentation improvement? Start with the [GitHub issues](https://github.com/Daikozi/starter/issues).
@@ -85,7 +100,9 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 ## CI and dependency updates
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and both Vitest suites must pass before the build starts. To check a branch based on `origin/main` locally, run these commands.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and both Vitest suites must pass before the build starts. Playwright then starts a fresh production server on port 3100. If the scenario fails, GitHub retains available traces in the `playwright-traces` artifact for three days.
+
+To check a branch based on `origin/main` locally, run these commands.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -94,6 +111,8 @@ node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse H
 pnpm validate
 pnpm test
 pnpm build
+pnpm exec playwright install chromium
+CI=true pnpm test:e2e
 ```
 
 ### Renovate policy

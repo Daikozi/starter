@@ -48,18 +48,20 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 
 ## Commandes
 
-| Commande            | Utilité                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| `pnpm dev`          | Lancer le serveur de développement                                                       |
-| `pnpm format`       | Formater les fichiers et trier les imports                                               |
-| `pnpm format:check` | Vérifier le formatage sans modifier les fichiers                                         |
-| `pnpm lint`         | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
-| `pnpm typecheck`    | Générer les types des routes Next.js et vérifier TypeScript                              |
-| `pnpm validate`     | Vérifier le formatage, les règles ESLint et les types en une commande                    |
-| `pnpm test`         | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
-| `pnpm test:watch`   | Relancer les tests concernés à chaque modification                                       |
-| `pnpm build`        | Compiler l’application pour la production                                                |
-| `pnpm start`        | Servir localement la dernière compilation de production                                  |
+| Commande              | Utilité                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`            | Lancer le serveur de développement                                                       |
+| `pnpm format`         | Formater les fichiers et trier les imports                                               |
+| `pnpm format:check`   | Vérifier le formatage sans modifier les fichiers                                         |
+| `pnpm lint`           | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
+| `pnpm typecheck`      | Générer les types des routes Next.js et vérifier TypeScript                              |
+| `pnpm validate`       | Vérifier le formatage, les règles ESLint et les types en une commande                    |
+| `pnpm test`           | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
+| `pnpm test:watch`     | Relancer les tests concernés à chaque modification                                       |
+| `pnpm test:e2e`       | Tester l’application dans Chromium avec Playwright                                       |
+| `pnpm test:e2e:debug` | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
+| `pnpm build`          | Compiler l’application pour la production                                                |
+| `pnpm start`          | Servir localement la dernière compilation de production                                  |
 
 ### Tests unitaires et tests de composants
 
@@ -78,6 +80,19 @@ Recherchez les éléments par rôle et nom accessible, comme dans les exemples d
 
 Réservez les parcours de navigation Next.js, les composants serveur asynchrones et les vérifications de mise en page à des tests de bout en bout dans un navigateur réel.
 
+### Tests de bout en bout
+
+Installez Chromium après le premier `pnpm install` et après chaque mise à jour de Playwright.
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+[Playwright](playwright.config.ts) réutilise le serveur local sur `http://127.0.0.1:3000` ou démarre `pnpm dev` si le port est libre. Le [scénario d’accueil](e2e/home.spec.ts) vérifie que la page répond et que le message « Hello world! » est visible dans la zone principale. Adaptez-le lorsque vous personnalisez la page.
+
+Ouvrez le rapport avec `pnpm exec playwright show-report`. En cas d’échec, ouvrez la trace depuis le rapport ou lancez `pnpm exec playwright show-trace chemin/vers/trace.zip`. Les traces excluent les captures d’écran, les instantanés du DOM, les sources et les pièces jointes. Les actions et les messages d’erreur peuvent contenir des valeurs saisies. Utilisez uniquement des données fictives.
+
 ## Contribuer
 
 Une correction, une idée ou une amélioration de la documentation ? Commencez par les [issues GitHub](https://github.com/Daikozi/starter/issues).
@@ -85,7 +100,9 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 ## CI et mises à jour
 
-Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les deux suites Vitest doivent réussir avant le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les deux suites Vitest doivent réussir avant le build. Playwright démarre ensuite le serveur de production sur le port 3100 sans réutiliser de serveur existant. En cas d’échec du scénario, GitHub conserve les traces disponibles dans l’artefact `playwright-traces` pendant trois jours.
+
+Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -94,6 +111,8 @@ node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse H
 pnpm validate
 pnpm test
 pnpm build
+pnpm exec playwright install chromium
+CI=true pnpm test:e2e
 ```
 
 ### Politique Renovate
