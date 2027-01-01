@@ -1,6 +1,23 @@
+## Commit approval
+
+**Never create or amend a commit without the user's explicit approval for that commit.**
+This applies to every branch, including follow-up fixes, automated commits and commits made through GitHub.
+An implementation request, a passing check or approval of a previous commit does not grant permission.
+
+Leave your changes unstaged for review in VS Code. Preserve any changes the user already staged.
+Report the branch, files, checks and proposed commit message, then wait for approval.
+After approval, stage only the reviewed changes. If the scope changes, get approval again.
+Permission to commit does not authorize pushing, opening a PR or merging.
+
 ## Package manager
 
 Use pnpm for dependencies and scripts. Keep `pnpm-lock.yaml` as the only lockfile.
+
+## Public project
+
+Describe this starter on its own terms. Keep internal project names, employer names and references
+to prior work out of repository files, branch names, commits, issues and pull requests.
+If third-party code requires attribution, flag it for review before including it.
 
 ## GitHub workflow
 
@@ -13,16 +30,15 @@ When reusing this starter in a different repository, use that repository's issue
    Confirm it appears in the project and move it to **En développement** when work starts.
 3. For repository changes, branch from up-to-date `main` as `st-N`. Never push directly to `main`.
    Use the full issue title for the first commit and the pull request. Keep later commits descriptive.
-4. Verify the change. Open a PR to `main` with `Refs #N`, a summary and verification results.
-   Avoid closing keywords so the issue stays open through testing and validation.
-   For settings-only work, record the result on the issue without an empty PR.
-5. Move the issue to **En revue** and verify its position. Report the issue, PR and CI status.
-   Leave merging, validation and production for explicit follow-up. Respect requests to keep work local.
+4. Verify the change, move the issue to **En revue** and confirm its position before the local review.
+   Follow the commit approval rule above. For settings-only work, record the result on the issue without an empty PR.
+5. When authorized to publish, push the ticket branch and open a PR to `main` with `Refs #N`, a summary and check results.
+   Avoid closing keywords so the issue stays open through testing and validation. Report the PR and CI status.
+   Leave merging, validation and production for explicit follow-up.
 
 ## Future CI work
 
 The current GitHub Actions workflow intentionally uses one `validate-and-build` job.
-When expanding CI, use the pipeline in Mon espace collectivité (`.gitlab-ci.yml`) as a reference.
 Split validation, testing and production builds into distinct jobs. Run independent checks in parallel
 and gate the build on successful validation and tests. Include unit and end-to-end tests as they become available.
 Keep the required status checks in `.github/main.ruleset.json` and GitHub aligned with the workflow.
