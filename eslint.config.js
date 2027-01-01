@@ -12,6 +12,29 @@ import { configs as tseslintConfigs } from 'typescript-eslint'
 
 import * as localRules from './scripts/eslint/local-rules.js'
 
+const testFiles = ['**/*.{test,spec}.?(c|m)[jt]s?(x)', 'tests/setup*.ts']
+const vitestGlobals = [
+  'suite',
+  'test',
+  'describe',
+  'it',
+  'expect',
+  'expectTypeOf',
+  'assert',
+  'assertType',
+  'chai',
+  'vi',
+  'vitest',
+  'beforeAll',
+  'afterAll',
+  'beforeEach',
+  'afterEach',
+  'aroundEach',
+  'aroundAll',
+  'onTestFailed',
+  'onTestFinished',
+]
+
 export default defineConfig(
   globalIgnores([
     './public',
@@ -49,6 +72,20 @@ export default defineConfig(
   reactQuery.configs['flat/recommended'],
 
   prettierConfig,
+
+  {
+    files: testFiles,
+    languageOptions: {
+      globals: Object.fromEntries(vitestGlobals.map((name) => [name, 'readonly'])),
+    },
+  },
+
+  {
+    ignores: testFiles,
+    rules: {
+      'no-restricted-globals': ['error', ...vitestGlobals],
+    },
+  },
 
   {
     languageOptions: {

@@ -56,14 +56,27 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm lint`         | Run ESLint. Add `--fix` to apply available fixes                            |
 | `pnpm typecheck`    | Generate Next.js route types and run the TypeScript compiler to check types |
 | `pnpm validate`     | Check formatting, lint rules and types in one command                       |
-| `pnpm test`         | Run the unit tests once with Vitest                                         |
+| `pnpm test`         | Run the unit and component tests once with Vitest                           |
 | `pnpm test:watch`   | Rerun affected tests as files change                                        |
 | `pnpm build`        | Build the app for production                                                |
 | `pnpm start`        | Serve the latest production build locally                                   |
 
-### Unit tests
+### Unit and component tests
 
-Vitest runs tests in Node.js without a Next.js server or browser. TypeScript tests can use the project's `@/` alias. To run the tool version checks, use `pnpm test tests/tool-versions.test.ts`. Append `-t "missing tools"` to run only the missing tools case.
+Both Vitest suites use UTC and the `@/` alias. They run without a Next.js server. Tests can use `describe`, `it`, `expect` and `vi` without importing them.
+
+| Suite    | Environment                     | Default files              | Command                      |
+| -------- | ------------------------------- | -------------------------- | ---------------------------- |
+| `server` | Node.js                         | `*.test.ts`, `*.test.js`   | `pnpm test --project server` |
+| `client` | jsdom and React Testing Library | `*.test.tsx`, `*.test.jsx` | `pnpm test --project client` |
+
+A `.client` or `.server` suffix before `.test` or `.spec` takes precedence over the file extension. For example, `storage.client.test.ts` can access `window` and `Header.server.test.tsx` can test rendering without a DOM. To target one case, run `pnpm test tests/tool-versions.test.ts -t "missing tools"`.
+
+Before each test, Vitest clears mock call histories and restores methods replaced with `vi.spyOn`. In the client suite, the [setup file](tests/setup-dom.ts) adds jest-dom assertions and React Testing Library automatically unmounts components after each test.
+
+Find elements by role and accessible name, as shown in the [home page rendering](tests/home.test.tsx) and [keyboard navigation](tests/keyboard.test.tsx) examples.
+
+Use end-to-end tests in a real browser for Next.js navigation, asynchronous Server Components and layout checks.
 
 ## Contributing
 
@@ -72,7 +85,7 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 ## CI and dependency updates
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and unit tests must pass before the build starts. To check a branch based on `origin/main` locally, run these commands.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and both Vitest suites must pass before the build starts. To check a branch based on `origin/main` locally, run these commands.
 
 ```bash
 pnpm install --frozen-lockfile

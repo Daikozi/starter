@@ -1,6 +1,5 @@
 import { engines } from '@/package.json'
 import { getVersionErrors } from '@/scripts/tool-versions.js'
-import { describe, expect, it } from 'vitest'
 
 const versions = {
   node: engines.node,

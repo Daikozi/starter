@@ -56,14 +56,27 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm lint`         | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
 | `pnpm typecheck`    | Générer les types des routes Next.js et vérifier TypeScript                              |
 | `pnpm validate`     | Vérifier le formatage, les règles ESLint et les types en une commande                    |
-| `pnpm test`         | Exécuter les tests unitaires une fois avec Vitest                                        |
+| `pnpm test`         | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
 | `pnpm test:watch`   | Relancer les tests concernés à chaque modification                                       |
 | `pnpm build`        | Compiler l’application pour la production                                                |
 | `pnpm start`        | Servir localement la dernière compilation de production                                  |
 
-### Tests unitaires
+### Tests unitaires et tests de composants
 
-Vitest exécute les tests sous Node.js, sans serveur Next.js ni navigateur. Les tests TypeScript peuvent utiliser l’alias `@/` du projet. Pour cibler le contrôle des versions, lancez `pnpm test tests/tool-versions.test.ts`. Ajoutez `-t "missing tools"` pour vérifier uniquement le cas des outils manquants.
+Les deux suites Vitest utilisent le fuseau horaire UTC et l’alias `@/`. Elles fonctionnent sans serveur Next.js. Les fonctions `describe`, `it`, `expect` et `vi` sont disponibles sans import dans les tests.
+
+| Suite    | Environnement                  | Fichiers par défaut        | Commande                     |
+| -------- | ------------------------------ | -------------------------- | ---------------------------- |
+| `server` | Node.js                        | `*.test.ts`, `*.test.js`   | `pnpm test --project server` |
+| `client` | jsdom et React Testing Library | `*.test.tsx`, `*.test.jsx` | `pnpm test --project client` |
+
+Le suffixe `.client` ou `.server` avant `.test` ou `.spec` a priorité sur l’extension. Par exemple, `storage.client.test.ts` peut accéder à `window` et `Header.server.test.tsx` peut tester un rendu sans DOM. Pour cibler un cas, lancez `pnpm test tests/tool-versions.test.ts -t "missing tools"`.
+
+Avant chaque test, Vitest efface l’historique des appels des mocks et restaure les méthodes remplacées avec `vi.spyOn`. Dans la suite client, le [fichier de préparation](tests/setup-dom.ts) ajoute les assertions de jest-dom et React Testing Library démonte automatiquement les composants après chaque test.
+
+Recherchez les éléments par rôle et nom accessible, comme dans les exemples de [rendu de la page d’accueil](tests/home.test.tsx) et de [navigation au clavier](tests/keyboard.test.tsx).
+
+Réservez les parcours de navigation Next.js, les composants serveur asynchrones et les vérifications de mise en page à des tests de bout en bout dans un navigateur réel.
 
 ## Contribuer
 
@@ -72,7 +85,7 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 ## CI et mises à jour
 
-Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les tests unitaires doivent réussir avant le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les deux suites Vitest doivent réussir avant le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
 
 ```bash
 pnpm install --frozen-lockfile
