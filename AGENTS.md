@@ -40,12 +40,14 @@ When reusing this starter in a different repository, use that repository's issue
    its card to **Terminé**. Moving a card alone does not close an issue. For settings-only work without a PR,
    close the issue as completed after validation. For applications with a separate deployment, follow their release policy.
 
-## Future CI work
+## Continuous integration
 
-The current GitHub Actions workflow intentionally uses one `validate-and-build` job.
-Split validation, testing and production builds into distinct jobs. Run independent checks in parallel
-and gate the build on successful validation and tests. Include unit and end-to-end tests as they become available.
-Keep the required status checks in `.github/main.ruleset.json` and GitHub aligned with the workflow.
+Run independent checks in parallel. The `production` job builds only after all prerequisites pass
+and runs Playwright against that build. Give every required step an `id` and place it before
+`*require-steps` so skipped steps fail the job.
+List every required job as a direct dependency of `validate-and-build`. Keep its `always()` condition
+and its name aligned with `.github/main.ruleset.json` and GitHub's active ruleset.
+For workflow changes, check both pull requests and pushes to `main` as described in the README.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

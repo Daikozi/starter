@@ -111,7 +111,13 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 ## CI et mises à jour
 
-Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les deux suites Vitest doivent réussir avant le build. Playwright démarre ensuite le serveur de production sur le port 3100 sans réutiliser de serveur existant. En cas d’échec du scénario, GitHub conserve les traces disponibles dans l’artefact `playwright-traces` pendant trois jours.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) s’exécute sur les pull requests et les pushs vers `main`.
+
+1. Cinq jobs démarrent en parallèle. `gitleaks` analyse les commits entrants, `format` vérifie le formatage, `lint` exécute ESLint, `typecheck` vérifie les types et `vitest` lance les tests avec la couverture.
+2. Après cinq succès, `production` compile Next.js et lance Playwright sur ce build avec un serveur dédié au port 3100.
+3. Le contrôle obligatoire `validate-and-build` vérifie les six résultats, même si le build a été ignoré. Une étape requise ignorée fait échouer son job. Un job en échec, ignoré ou annulé empêche la fusion.
+
+Dans **Actions**, téléchargez `vitest-coverage` pour consulter les rapports LCOV et Cobertura pendant sept jours. En cas d’échec de Playwright, les traces disponibles sont conservées trois jours dans `playwright-traces`. Le rapport HTML de couverture et le dossier `.next` restent sur la machine qui les génère.
 
 Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
 
@@ -119,12 +125,16 @@ Pour vérifier localement une branche issue de `origin/main`, lancez ces command
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
-pnpm validate
-pnpm test
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:coverage
 pnpm build
 pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
+
+Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les sept jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
 
 ### Politique Renovate
 

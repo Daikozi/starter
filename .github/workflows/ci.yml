@@ -12,42 +12,131 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  HUSKY: '0'
+
 jobs:
-  validate-and-build:
+  gitleaks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      HUSKY: '0'
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - &runtime
+        id: runtime
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: .nvmrc
           install: false
-      - name: Match the npm version pinned in package.json
-        run: |
-          version=$(node -p "require('./package.json').engines.npm")
-          if [ "$(npm --version)" != "$version" ]; then
-            npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/npm" "npm@$version"
-            echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
-          fi
       - name: Scan incoming commits for secrets
+        id: check
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           node scripts/gitleaks.js install
           node scripts/gitleaks.js range "$BASE_SHA" "$HEAD_SHA"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm validate
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
-      - run: pnpm test:e2e
+      # The steps context only includes steps with an id. Keep optional uploads after this check.
+      - &require-steps
+        name: Verify all required steps ran
+        env:
+          OUTCOMES: ${{ toJSON(steps.*.outcome) }}
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<< "$OUTCOMES"
+
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - *runtime
+      - &npm
+        id: npm
+        name: Match the npm version pinned in package.json
+        run: |
+          version=$(node -p "require('./package.json').engines.npm")
+          if [ "$(npm --version)" != "$version" ]; then
+            npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/npm" "npm@$version"
+            echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
+          fi
+      - &install
+        id: install
+        run: pnpm install --frozen-lockfile
+      - id: check
+        run: pnpm format:check
+      - *require-steps
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *runtime
+      - *npm
+      - *install
+      - id: check
+        run: pnpm lint
+      - *require-steps
+
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *runtime
+      - *npm
+      - *install
+      - id: check
+        run: pnpm typecheck
+      - *require-steps
+
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *runtime
+      - *npm
+      - *install
+      - id: check
+        run: pnpm test:coverage
+      - *require-steps
+      - name: Save coverage metrics
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-coverage
+          path: |
+            coverage/lcov.info
+            coverage/cobertura-coverage.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  production:
+    needs: [gitleaks, format, lint, typecheck, vitest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *runtime
+      - *npm
+      - *install
+      - name: Build Next.js
+        id: build
+        run: pnpm build
+      - name: Install Chromium
+        id: chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Test the production build with Playwright
         id: e2e
+        if: steps.build.outcome == 'success' && steps.chromium.outcome == 'success'
+        run: pnpm test:e2e
+      - *require-steps
       - name: Save Playwright traces on failure
         if: failure() && steps.e2e.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -55,3 +144,17 @@ jobs:
           name: playwright-traces
           path: test-results/**/trace.zip
           retention-days: 3
+
+  # Keep the check required by the main branch ruleset, even when production is skipped.
+  validate-and-build:
+    if: always()
+    needs: [gitleaks, format, lint, typecheck, vitest, production]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to succeed
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key) = \(.value.result)"' <<< "$JOBS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$JOBS"
