@@ -10,7 +10,7 @@ import storybook from 'eslint-plugin-storybook'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { configs as tseslintConfigs } from 'typescript-eslint'
 
-import * as localRules from './scripts/eslint/local-rules.js'
+import { rules } from './scripts/eslint/local-rules.js'
 
 const componentLayers = ['designSystem', 'presentationals', 'container', 'pages']
 const restrictedPaths = [{ name: 'next/link', message: 'Use @/components/designSystem/Link/Link instead.' }]
@@ -106,7 +106,7 @@ export default defineConfig(
       },
     },
 
-    plugins: { local: localRules },
+    plugins: { local: { rules } },
 
     rules: {
       eqeqeq: ['error', 'always', { null: 'ignore' }],

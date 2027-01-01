@@ -57,8 +57,9 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm format`          | Formater les fichiers et trier les imports                                               |
 | `pnpm format:check`    | Vérifier le formatage sans modifier les fichiers                                         |
 | `pnpm lint`            | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
+| `pnpm knip`            | Repérer les fichiers, exports et dépendances inutilisés                                  |
 | `pnpm typecheck`       | Générer les types des routes Next.js et vérifier TypeScript                              |
-| `pnpm validate`        | Vérifier le formatage, les règles ESLint et les types en une commande                    |
+| `pnpm validate`        | Vérifier le formatage, les règles ESLint, les types et le code inutilisé                 |
 | `pnpm test`            | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
 | `pnpm test:coverage`   | Mesurer la couverture du code applicatif avec Vitest et V8                               |
 | `pnpm test:watch`      | Relancer les tests concernés à chaque modification                                       |
@@ -68,6 +69,12 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm test:e2e:debug`  | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
 | `pnpm build`           | Compiler l’application pour la production                                                |
 | `pnpm start`           | Servir localement la dernière compilation de production                                  |
+
+### Repérer le code inutilisé
+
+Lancez `pnpm knip` pour repérer les fichiers, exports et dépendances inutilisés sans modifier le projet. Knip s’exécute aussi dans `pnpm validate` et avant chaque push, après Gitleaks. Une alerte bloque le push local. En CI, le job `knip` vérifie le code de la PR et bloque le build de production et la fusion en cas d’échec.
+
+Knip détecte les routes Next.js, les stories, les tests et les scripts à partir des conventions du projet et des configurations existantes. Si un fichier est chargé indirectement, vérifiez les points d’entrée avec `pnpm knip --debug` avant de proposer sa suppression dans une PR séparée.
 
 ### Organiser les composants
 
@@ -178,9 +185,9 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 Le [workflow GitHub Actions](.github/workflows/ci.yml) s’exécute sur les pull requests et les pushs vers `main`.
 
-1. Six jobs démarrent en parallèle. `gitleaks` analyse les commits entrants, `format` vérifie le formatage, `lint` exécute ESLint, `typecheck` vérifie les types, `vitest` lance les tests avec la couverture et `storybook` compile les stories pour la [revue visuelle](#régressions-visuelles-avec-chromatic).
-2. Après six succès, `production` compile Next.js et lance Playwright sur ce build avec un serveur dédié au port 3100.
-3. Le contrôle obligatoire `validate-and-build` vérifie les sept résultats, même si le build a été ignoré. Une étape requise ignorée fait échouer son job. Un job en échec, ignoré ou annulé empêche la fusion.
+1. Sept jobs démarrent en parallèle. `gitleaks` analyse les commits entrants, `format` vérifie le formatage, `lint` exécute ESLint, `typecheck` vérifie les types et `knip` repère le code inutilisé. `vitest` lance les tests avec la couverture et `storybook` compile les stories pour la [revue visuelle](#régressions-visuelles-avec-chromatic).
+2. Une fois ces contrôles réussis, `production` compile Next.js et lance Playwright sur ce build avec un serveur dédié au port 3100.
+3. Le contrôle obligatoire `validate-and-build` vérifie tous les résultats, même si le build a été ignoré. Une étape requise ignorée fait échouer son job. Un job en échec, ignoré ou annulé empêche la fusion.
 
 Dans **Actions**, téléchargez `vitest-coverage` pour consulter les rapports LCOV et Cobertura pendant sept jours. En cas d’échec de Playwright, les traces disponibles sont conservées trois jours dans `playwright-traces`. Le rapport HTML de couverture et le dossier `.next` restent sur la machine qui les génère.
 
@@ -190,9 +197,7 @@ Pour vérifier localement une branche issue de `origin/main`, lancez ces command
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
-pnpm format:check
-pnpm lint
-pnpm typecheck
+pnpm validate
 pnpm test:coverage
 pnpm build:storybook --stats-json
 pnpm build
@@ -200,7 +205,7 @@ pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
 
-Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les huit jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
+Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les neuf jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
 
 ### Politique Renovate
 

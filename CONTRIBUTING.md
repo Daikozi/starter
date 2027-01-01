@@ -61,6 +61,7 @@ Sur un clone neuf, pnpm active Husky. Vérifiez que `git config --get core.hooks
 
 - **Avant le commit**, Gitleaks analyse les changements indexés. Puis lint-staged applique ESLint et Prettier aux fichiers JS, TS et TSX, et Prettier aux fichiers Markdown, JSON, CSS et YAML. Gitleaks vérifie à nouveau l’index après les corrections. Relisez le résultat avec `git diff --cached` si une vérification échoue.
 - **Avant le push**, Gitleaks vérifie chaque plage de commits sortants. Pour une nouvelle branche ou une référence distante inconnue, il parcourt tout l’historique accessible depuis la référence locale. Sur un clone superficiel, lancez d’abord `git fetch --unshallow`.
+  Knip analyse ensuite le répertoire de travail, y compris les changements non commités. En cas de blocage, lancez `pnpm knip` pour reproduire le diagnostic. La CI refait cette analyse sur le code envoyé.
 
 ### Secrets
 
