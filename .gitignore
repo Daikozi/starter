@@ -17,6 +17,10 @@
 /playwright/.auth/
 .eslintcache
 
+# Storybook
+/storybook-static/
+/debug-storybook.log
+
 # next.js
 /.next/
 /out/

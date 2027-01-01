@@ -1,9 +1,1 @@
-import { FC } from 'react'
-
-const Home: FC = () => (
-  <main>
-    <div>Hello world!</div>
-  </main>
-)
-
-export default Home
+export { Home as default } from '@/components/pages/Home/Home'

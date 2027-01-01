@@ -2,6 +2,10 @@ minimumReleaseAge: 20160
 minimumReleaseAgeExcludePrune: true
 saveExact: true
 
+# Use the platform binary installed with esbuild's optional dependencies.
+allowBuilds:
+  esbuild: false
+
 # Versions in the original lockfile that were less than 14 days old.
 minimumReleaseAgeExclude:
   - '@babel/core@7.29.21'

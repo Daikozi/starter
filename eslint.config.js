@@ -12,6 +12,9 @@ import { configs as tseslintConfigs } from 'typescript-eslint'
 
 import * as localRules from './scripts/eslint/local-rules.js'
 
+const componentLayers = ['designSystem', 'presentationals', 'container', 'pages']
+const restrictedPaths = [{ name: 'next/link', message: 'Use @/components/designSystem/Link/Link instead.' }]
+
 const vitestFiles = ['**/*.{test,spec}.?(c|m)[jt]s?(x)', 'tests/setup*.ts']
 const vitestGlobals = [
   'suite',
@@ -174,96 +177,32 @@ export default defineConfig(
 
       'local/no-alias-in-same-dir': 'error',
 
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'next/link',
-              message: 'Use @Components/designSystem/Link/Link instead.',
-            },
-          ],
-        },
-      ],
+      '@typescript-eslint/no-restricted-imports': ['error', { paths: restrictedPaths }],
     },
   },
 
-  {
-    files: ['src/components/**/*'],
-    rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'next/link',
-              message: 'Use @Components/designSystem/Link/Link instead.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['../*', '**/../*'],
-              message: 'Parent folder relative imports are disallowed. Use configured path aliases instead.',
-            },
-          ],
-        },
-      ],
-    },
-  },
+  ...componentLayers.map((layer, index) => {
+    const higherLayers = componentLayers.slice(index + 1)
+    const patterns = [
+      {
+        group: ['../*', '**/../*'],
+        message: 'Use @/ for imports outside the component folder.',
+      },
+    ]
+    if (higherLayers.length) {
+      patterns.push({
+        group: higherLayers.map((name) => `@/components/${name}/**`),
+        message: `Components in ${layer} cannot import from ${higherLayers.join(', ')}.`,
+      })
+    }
 
-  {
-    files: ['src/components/designSystem/**/*'],
-    rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'next/link',
-              message: 'Use @Components/designSystem/Link/Link instead.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['@Components/presentationals/**', '@Components/container/**', '@Components/pages/**'],
-              message: 'Do not import presentational, pages or container into design system components',
-            },
-            {
-              group: ['../*', '**/../*'],
-              message: 'Parent folder relative imports are disallowed. Use configured path aliases instead.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-
-  {
-    files: ['src/components/presentationals/**/*'],
-    rules: {
-      '@typescript-eslint/no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'next/link',
-              message: 'Use @Components/designSystem/Link/Link instead.',
-            },
-          ],
-          patterns: [
-            {
-              group: ['@Components/container/**', '@Components/pages/**'],
-              message: 'Do not import pages or container into presentational components',
-            },
-            {
-              group: ['../*', '**/../*'],
-              message: 'Parent folder relative imports are disallowed. Use configured path aliases instead.',
-            },
-          ],
-        },
-      ],
-    },
-  },
+    return {
+      files: [`components/${layer}/**/*`],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': ['error', { paths: restrictedPaths, patterns }],
+      },
+    }
+  }),
 
   {
     files: ['**/*.js'],

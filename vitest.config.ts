@@ -1,3 +1,6 @@
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
+import { storybookNextJsPlugin } from '@storybook/nextjs-vite/vite-plugin'
+import { playwright } from '@vitest/browser-playwright'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 process.env.TZ = 'UTC'
@@ -15,7 +18,6 @@ export default defineConfig({
     globals: true,
     clearMocks: true,
     restoreMocks: true,
-    setupFiles: ['./tests/setup-api.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcovonly', 'cobertura'],
@@ -34,18 +36,37 @@ export default defineConfig({
         test: {
           name: 'server',
           environment: 'node',
+          setupFiles: ['./tests/setup-api.ts'],
           include: ['**/*.{test,spec}.?(c|m)[jt]s', '**/*.server.{test,spec}.?(c|m)[jt]sx'],
           exclude: [...exclude, '**/*.client.{test,spec}.*'],
         },
       },
       {
         extends: true,
+        plugins: [storybookNextJsPlugin()],
+        // Let Vite resolve Next.js React aliases inside the preview and its MDX dependencies.
+        ssr: { noExternal: [/\/node_modules\/(?:@?storybook|vite-plugin-storybook-nextjs)\//, '@mdx-js/react'] },
         test: {
           name: 'client',
           environment: 'jsdom',
           include: ['**/*.{test,spec}.?(c|m)[jt]sx', '**/*.client.{test,spec}.?(c|m)[jt]s'],
           exclude: [...exclude, '**/*.server.{test,spec}.*'],
-          setupFiles: ['./tests/setup-dom.ts'],
+          setupFiles: ['./tests/setup-api.ts', './tests/setup-dom.ts'],
+        },
+      },
+      {
+        extends: true,
+        plugins: [storybookTest()],
+        // Prebundle the preview imports so Vite does not reload Chromium during the first run.
+        optimizeDeps: { include: ['@storybook/addon-a11y', '@storybook/nextjs-vite'] },
+        test: {
+          name: 'storybook',
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+          },
         },
       },
     ],
