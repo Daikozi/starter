@@ -80,9 +80,13 @@ Avant le premier commit, relisez les fichiers modifiés et les nouveaux fichiers
 
 ```bash
 pnpm validate
-pnpm test
+pnpm test:coverage
 pnpm build
+pnpm exec playwright install chromium
+CI=true pnpm test:e2e
 ```
+
+Le [guide de la CI](README.md#ci-et-mises-à-jour) détaille les contrôles et les rapports disponibles sur GitHub.
 
 ## 5. Proposer la pull request
 

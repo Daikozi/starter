@@ -111,7 +111,13 @@ The [contributing guide](CONTRIBUTING.en.md) explains how to work from a fork, c
 
 ## CI and dependency updates
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs a single job, `validate-and-build`. On pull requests and pushes to `main`, secret scanning, validation and both Vitest suites must pass before the build starts. Playwright then starts a fresh production server on port 3100. If the scenario fails, GitHub retains available traces in the `playwright-traces` artifact for three days.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests and pushes to `main`.
+
+1. Five jobs start in parallel. `gitleaks` scans incoming commits, `format` checks formatting, `lint` runs ESLint, `typecheck` checks types and `vitest` runs tests with coverage.
+2. Once all five pass, `production` builds Next.js and runs Playwright against that build on a dedicated server on port 3100.
+3. The required `validate-and-build` check evaluates all six results, even if the build was skipped. A skipped required step fails its job. A failed, skipped or cancelled job blocks merging.
+
+In **Actions**, download `vitest-coverage` for the LCOV and Cobertura reports for seven days. If Playwright fails, available traces are kept in `playwright-traces` for three days. The HTML coverage report and the `.next` directory stay on the machine that generated them.
 
 To check a branch based on `origin/main` locally, run these commands.
 
@@ -119,12 +125,16 @@ To check a branch based on `origin/main` locally, run these commands.
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
-pnpm validate
-pnpm test
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:coverage
 pnpm build
 pnpm exec playwright install chromium
 CI=true pnpm test:e2e
 ```
+
+To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all seven jobs on the PR, then check the merge commit’s `push` run in **Actions**.
 
 ### Renovate policy
 

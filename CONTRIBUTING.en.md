@@ -80,9 +80,13 @@ Before your first commit, review changed and new files in the VS Code **Source C
 
 ```bash
 pnpm validate
-pnpm test
+pnpm test:coverage
 pnpm build
+pnpm exec playwright install chromium
+CI=true pnpm test:e2e
 ```
+
+The [CI guide](README.en.md#ci-and-dependency-updates) describes the checks and reports available on GitHub.
 
 ## 5. Open a pull request
 
