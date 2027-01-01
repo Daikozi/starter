@@ -1,34 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Starter Next.js
 
-## Getting Started
+**Français** · [English](README.en.md)
 
-Use the exact Node.js, npm and pnpm versions listed in `package.json` under `engines`.
-Volta selects Node.js and npm automatically. With nvm, run `nvm install` and `nvm use` from the project root.
-Use pnpm for all project commands. The install and project scripts check all three versions.
+**[Daikozi/starter](https://github.com/Daikozi/starter) est un projet public** pour démarrer une application Next.js avec un environnement reproductible, des conventions de code partagées et des mises à jour de dépendances automatisées.
+
+La page d’accueil est volontairement minimale. Le projet fournit déjà l’App Router, TypeScript en mode strict, Tailwind CSS et Turbopack. Les [consignes pour les agents](AGENTS.md) et les contrôles de qualité accompagnent le code dès le premier changement.
+
+[Démarrage](#démarrage) · [Personnalisation](#personnalisation) · [Commandes](#commandes) · [CI et mises à jour](#ci-et-mises-à-jour)
+
+## Démarrage
 
 ```bash
-pnpm install
+git clone https://github.com/Daikozi/starter.git
+cd starter
+```
+
+Utilisez les versions exactes de **Node.js**, **npm** et **pnpm** indiquées dans le champ `engines` de [package.json](package.json). Le [contrôle de l’environnement](scripts/check-env.js) signale tout écart avant l’installation ou le démarrage.
+
+- **Avec Volta**, Node.js et npm sont sélectionnés automatiquement dans le dossier du projet.
+- **Avec nvm**, exécutez `nvm install` puis `nvm use` pour charger la version de Node.js indiquée dans [.nvmrc](.nvmrc).
+- **Pour les dépendances et les scripts**, utilisez pnpm. Sa version est fixée dans le champ `packageManager`.
+
+```bash
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrez [localhost:3000](http://localhost:3000), puis remplacez « Hello world! » dans [app/page.tsx](app/page.tsx). La page se met à jour automatiquement.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Personnalisation
 
-Run `pnpm format` to apply Prettier and `pnpm lint --fix` to apply ESLint fixes.
-Use `pnpm validate` to check formatting, lint rules and TypeScript types, then `pnpm build` to create a production build.
+| Pour modifier…                                | Commencez par…                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Le nom du projet                              | Le champ `name` de [package.json](package.json)                                       |
+| Le titre, la description et la langue du site | [app/layout.tsx](app/layout.tsx)                                                      |
+| La page d’accueil                             | [app/page.tsx](app/page.tsx)                                                          |
+| Les styles globaux et Tailwind CSS            | [app/globals.css](app/globals.css)                                                    |
+| Les alias et les conventions d’import         | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) et [Prettier](.prettierrc) |
 
-## Learn More
+L’alias `@/` pointe vers la racine du projet. Dans un même dossier, utilisez un import relatif comme `./Button`.
+ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens internes, créez votre composant `Link` et adaptez la règle à son emplacement, ou autorisez `next/link` dans [la configuration ESLint](eslint.config.js).
 
-To learn more about Next.js, take a look at the following resources:
+> [!NOTE]
+> Le dépôt GitHub est public. Le champ `"private": true` de `package.json` empêche la publication accidentelle du projet sur npm.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Commandes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Commande            | Utilité                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`          | Lancer le serveur de développement                                                       |
+| `pnpm format`       | Formater les fichiers et trier les imports                                               |
+| `pnpm format:check` | Vérifier le formatage sans modifier les fichiers                                         |
+| `pnpm lint`         | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
+| `pnpm typecheck`    | Générer les types des routes Next.js et vérifier TypeScript                              |
+| `pnpm validate`     | Vérifier le formatage, les règles ESLint et les types en une commande                    |
+| `pnpm build`        | Compiler l’application pour la production                                                |
+| `pnpm start`        | Servir localement la dernière compilation de production                                  |
 
-## Deploy on Vercel
+## CI et mises à jour
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Il s’exécute sur les pull requests et sur chaque push vers `main`. Pour reproduire la CI en local, lancez ces commandes dans l’ordre.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm install --frozen-lockfile
+pnpm validate
+pnpm build
+```
+
+### Politique Renovate
+
+Une fois activé, [Renovate](renovate.json) regroupe les dépendances par famille et ouvre les pull requests ordinaires entre minuit et 6 h, heure de Paris. Cinq peuvent être ouvertes simultanément.
+
+| Mise à jour                                           | Fusion                              |
+| ----------------------------------------------------- | ----------------------------------- |
+| Correctif ou version mineure                          | Automatique après réussite de la CI |
+| Maintenance du fichier de verrouillage le lundi       | Automatique après réussite de la CI |
+| Version majeure ou changement de Node.js, npm ou pnpm | Manuelle après revue                |
+
+Le délai de stabilité est de **14 jours**. [pnpm](pnpm-workspace.yaml) l’applique aussi aux dépendances indirectes, avec des exceptions ciblées pour les versions déjà verrouillées lors de sa mise en place. Les correctifs de sécurité peuvent passer en priorité sans attendre ces 14 jours. Les mêmes règles de fusion s’appliquent.
+
+<details>
+<summary><strong>Activer les contrôles et Renovate sur un nouveau dépôt GitHub</strong></summary>
+
+1. Publiez la branche `main` et vérifiez que le premier passage de la CI réussit.
+2. Dans **Settings → Rules → Rulesets**, importez le [fichier de protection de branche](.github/main.ruleset.json). Vérifiez que GitHub exige le succès de `validate-and-build` sur une branche à jour avant toute fusion.
+3. Activez les Issues et les alertes Dependabot, puis accordez à [l’application Renovate](https://github.com/apps/renovate) l’accès au dépôt.
+4. Dans les Issues, ouvrez le **Dependency Dashboard** pour suivre les mises à jour en attente.
+
+Renovate gère directement les fusions. L’option de fusion automatique native de GitHub peut rester désactivée.
+
+</details>

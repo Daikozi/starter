@@ -1,0 +1,28 @@
+minimumReleaseAge: 20160
+minimumReleaseAgeExcludePrune: true
+saveExact: true
+
+# Versions in the original lockfile that were less than 14 days old.
+minimumReleaseAgeExclude:
+  - '@babel/core@7.29.21'
+  - '@babel/generator@7.29.21'
+  - '@babel/parser@7.29.21'
+  - '@isaacs/nonrecursive-glob-match@1.1.14'
+  - '@typescript-eslint/project-service@8.79.0'
+  - '@typescript-eslint/scope-manager@8.79.0'
+  - '@typescript-eslint/tsconfig-utils@8.79.0'
+  - '@typescript-eslint/types@8.79.0'
+  - '@typescript-eslint/typescript-estree@8.79.0'
+  - '@typescript-eslint/utils@8.79.0'
+  - '@typescript-eslint/visitor-keys@8.79.0'
+  - 'ajv@6.15.1'
+  - 'baseline-browser-mapping@2.11.46'
+  - 'browserslist@4.30.0'
+  - 'electron-to-chromium@1.5.517'
+  - 'fast-deep-equal@3.1.5'
+  - 'get-intrinsic@1.3.2'
+  - 'minimatch@11.0.31'
+  - 'node-releases@2.0.72'
+  - 'tinyexec@1.6.0'
+  - 'ts-api-utils@2.5.1'
+  - 'update-browserslist-db@1.4.1'

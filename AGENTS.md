@@ -2,6 +2,14 @@
 
 Use pnpm for dependencies and scripts. Keep `pnpm-lock.yaml` as the only lockfile.
 
+## Future CI work
+
+The current GitHub Actions workflow intentionally uses one `validate-and-build` job.
+When expanding CI, use the pipeline in Mon espace collectivité (`.gitlab-ci.yml`) as a reference.
+Split validation, testing and production builds into distinct jobs. Run independent checks in parallel
+and gate the build on successful validation and tests. Include unit and end-to-end tests as they become available.
+Keep the required status checks in `.github/main.ruleset.json` and GitHub aligned with the workflow.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

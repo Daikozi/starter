@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: .nvmrc
+          install: false
+      - name: Match the npm version pinned in package.json
+        run: |
+          version=$(node -p "require('./package.json').engines.npm")
+          if [ "$(npm --version)" != "$version" ]; then
+            npm install --global --ignore-scripts --prefix "$RUNNER_TEMP/npm" "npm@$version"
+            echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
+      - run: pnpm build
