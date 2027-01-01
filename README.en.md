@@ -54,7 +54,7 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 | `pnpm storybook`       | Explore components in Storybook                                             |
 | `pnpm test:storybook`  | Test stories and check accessibility in Chromium                            |
 | `pnpm build:storybook` | Generate the static catalog in `storybook-static/`                          |
-| `pnpm format`          | Format files and sort imports                                               |
+| `pnpm format`          | Format files and sort imports and Tailwind CSS classes                      |
 | `pnpm format:check`    | Check formatting without changing files                                     |
 | `pnpm lint`            | Run ESLint. Add `--fix` to apply available fixes                            |
 | `pnpm knip`            | Find unused files, exports and dependencies                                 |

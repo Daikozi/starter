@@ -54,7 +54,7 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm storybook`       | Explorer les composants dans Storybook                                                   |
 | `pnpm test:storybook`  | Tester les stories et leur accessibilité dans Chromium                                   |
 | `pnpm build:storybook` | Générer le catalogue statique dans `storybook-static/`                                   |
-| `pnpm format`          | Formater les fichiers et trier les imports                                               |
+| `pnpm format`          | Formater les fichiers et trier les imports et les classes Tailwind CSS                   |
 | `pnpm format:check`    | Vérifier le formatage sans modifier les fichiers                                         |
 | `pnpm lint`            | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
 | `pnpm knip`            | Repérer les fichiers, exports et dépendances inutilisés                                  |
