@@ -56,8 +56,14 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 | `pnpm lint`         | Analyser le code avec ESLint. Ajouter `--fix` pour appliquer les corrections disponibles |
 | `pnpm typecheck`    | Générer les types des routes Next.js et vérifier TypeScript                              |
 | `pnpm validate`     | Vérifier le formatage, les règles ESLint et les types en une commande                    |
+| `pnpm test`         | Exécuter les tests unitaires une fois avec Vitest                                        |
+| `pnpm test:watch`   | Relancer les tests concernés à chaque modification                                       |
 | `pnpm build`        | Compiler l’application pour la production                                                |
 | `pnpm start`        | Servir localement la dernière compilation de production                                  |
+
+### Tests unitaires
+
+Vitest exécute les tests sous Node.js, sans serveur Next.js ni navigateur. Les tests TypeScript peuvent utiliser l’alias `@/` du projet. Pour cibler le contrôle des versions, lancez `pnpm test tests/tool-versions.test.ts`. Ajoutez `-t "missing tools"` pour vérifier uniquement le cas des outils manquants.
 
 ## Contribuer
 
@@ -66,13 +72,14 @@ Le [guide de contribution](CONTRIBUTING.md) explique comment préparer une branc
 
 ## CI et mises à jour
 
-Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Il analyse les commits des pull requests et des pushs vers `main` avec Gitleaks avant la validation et le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
+Le [workflow GitHub Actions](.github/workflows/ci.yml) regroupe les contrôles dans un seul job, `validate-and-build`. Sur les pull requests et les pushs vers `main`, la détection des secrets, la validation et les tests unitaires doivent réussir avant le build. Pour vérifier localement une branche issue de `origin/main`, lancez ces commandes.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm secrets:install
 node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 pnpm validate
+pnpm test
 pnpm build
 ```
 

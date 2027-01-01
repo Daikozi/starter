@@ -30,6 +30,8 @@
     "pretypecheck": "next typegen",
     "typecheck": "tsc",
     "validate": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
     "secrets:install": "node scripts/gitleaks.js install",
     "secrets:check": "node scripts/gitleaks.js staged"
   },
@@ -45,7 +47,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@tanstack/eslint-plugin-query": "5.107.2",
     "@trivago/prettier-plugin-sort-imports": "6.0.2",
-    "@types/node": "20.19.43",
+    "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
@@ -61,7 +63,8 @@
     "prettier": "3.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.71.1"
+    "typescript-eslint": "8.71.1",
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

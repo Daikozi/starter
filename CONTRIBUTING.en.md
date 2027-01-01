@@ -80,6 +80,7 @@ Before your first commit, review changed and new files in the VS Code **Source C
 
 ```bash
 pnpm validate
+pnpm test
 pnpm build
 ```
 
