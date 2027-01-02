@@ -3,6 +3,7 @@
 import { FC, ReactNode } from 'react'
 
 import * as RadixDialog from '@radix-ui/react-dialog'
+import X from 'lucide-react/icons/x'
 
 import { dialogContent } from './Dialog.content'
 import { dialogStyles } from './Dialog.styles'
@@ -32,9 +33,7 @@ export const Dialog: FC<DialogProps> = ({
           <div className="flex items-start justify-between gap-4">
             <RadixDialog.Title className="text-xl font-semibold text-slate-950">{title}</RadixDialog.Title>
             <RadixDialog.Close className={dialogStyles.dismiss} aria-label={dismissLabel}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+              <X aria-hidden="true" size={20} />
             </RadixDialog.Close>
           </div>
           <RadixDialog.Description className="mt-2 text-sm text-slate-600">{description}</RadixDialog.Description>
