@@ -167,6 +167,8 @@ Lancez `pnpm storybook`. Storybook choisit un port disponible et affiche l’adr
 
 Dans **Design System → Dialog → Open**, testez le [dialogue Radix UI](components/designSystem/Dialog/) au clavier. Utilisez `Tab` et `Maj + Tab` pour parcourir les boutons du dialogue, puis `Échap` pour le fermer et rendre le focus au bouton **Keyboard shortcuts**.
 
+Importez chaque icône Lucide par son chemin, par exemple `import X from 'lucide-react/icons/x'`, pour éviter de charger le catalogue. Dans ce dialogue, les icônes de 16 px accompagnent les libellés des raccourcis. Le bouton de fermeture affiche uniquement la croix de 20 px et porte le nom **Close dialog** grâce à `aria-label`. Les SVG utilisent `aria-hidden="true"` pour éviter une annonce en double. Conservez les [mentions de Lucide et Feather](docs/licenses/lucide.md) lors de la redistribution.
+
 La [configuration Vite](.storybook/main.ts) reprend les alias TypeScript et [l’aperçu](.storybook/preview.ts) charge les styles Tailwind de l’application. Les exemples et les tests MSW partagent les [données fictives](tests/mocks/greeting.ts) sans appel réseau dans Storybook.
 
 Vérifiez la documentation générée et le panneau d’accessibilité, puis lancez `pnpm build:storybook` pour contrôler l’export statique. Git ignore le dossier de sortie.

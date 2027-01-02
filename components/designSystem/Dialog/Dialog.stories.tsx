@@ -14,9 +14,12 @@ const meta = preview.meta({
   render: (props) => (
     <Dialog {...props}>
       <dl className="mt-5 divide-y divide-slate-200 text-sm text-slate-800">
-        {actions.map(({ label, keys }) => (
+        {actions.map(({ icon: Icon, label, keys }) => (
           <div key={label} className="flex items-center justify-between gap-2 py-3">
-            <dt>{label}</dt>
+            <dt className="flex items-center gap-2">
+              <Icon aria-hidden="true" size={16} />
+              {label}
+            </dt>
             <dd className="flex gap-1">
               {keys.map((key) => (
                 <kbd

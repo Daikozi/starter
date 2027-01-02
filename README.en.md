@@ -167,6 +167,8 @@ Run `pnpm storybook`. Storybook picks an available port and prints the local URL
 
 In **Design System → Dialog → Open**, try the [Radix UI dialog](components/designSystem/Dialog/) with your keyboard. Use `Tab` and `Shift + Tab` to cycle through the dialog buttons, then press `Escape` to close it and return focus to **Keyboard shortcuts**.
 
+Import each Lucide icon by path, for example `import X from 'lucide-react/icons/x'`, to avoid loading the full catalog. In this dialog, 16 px icons sit beside the shortcut labels. The close button displays only a 20 px cross and gets its accessible name **Close dialog** from `aria-label`. The SVGs use `aria-hidden="true"` to prevent duplicate announcements. Keep the [Lucide and Feather notices](docs/licenses/lucide.md) when redistributing the icons.
+
 The [Vite configuration](.storybook/main.ts) uses TypeScript aliases and the [preview](.storybook/preview.ts) loads the app’s Tailwind styles. Stories and MSW tests share [sample data](tests/mocks/greeting.ts) without making network requests in Storybook.
 
 Check the generated documentation and the accessibility panel, then run `pnpm build:storybook` to verify the static export. Git ignores the output directory.
