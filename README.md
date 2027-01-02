@@ -92,6 +92,7 @@ En cas d’erreur, corrigez la variable indiquée. Le message de validation n’
 | `pnpm test`            | Exécuter les tests unitaires et les tests de composants avec Vitest                      |
 | `pnpm test:coverage`   | Mesurer la couverture du code applicatif avec Vitest et V8                               |
 | `pnpm test:watch`      | Relancer les tests concernés à chaque modification                                       |
+| `pnpm test:browser`    | Vérifier les formats de date dans Chromium                                               |
 | `pnpm test:a11y`       | Analyser l’accessibilité des pages avec axe-core et Playwright                           |
 | `pnpm test:visual`     | Publier Storybook sur Chromatic pour comparer les rendus (jeton requis)                  |
 | `pnpm test:e2e`        | Tester l’application dans Chromium avec Playwright                                       |
@@ -142,6 +143,20 @@ Ouvrez [la page en français](http://localhost:3000/fr) ou [la page en anglais](
 Placez les textes dans le fichier `.content.ts` du composant. [Le catalogue](i18n/messages.ts) complète les messages anglais manquants avec les textes français de chaque composant. Par exemple, le lien **Français** sur `/en` reprend le libellé de [Home.content.ts](components/pages/Home/Home.content.ts).
 
 Le serveur lit la langue de la route dans [i18n/request.ts](i18n/request.ts). Le layout renseigne `<html lang>` et transmet au navigateur les messages de `ThemePicker` et de [GreetingCounter](components/container/GreetingCounter/). Cliquez deux fois sur **Dire bonjour** pour tester les pluriels ICU. Dans Storybook, comparez **Pages → Home → Default** et **French**.
+
+### Afficher une date
+
+Passez aux [fonctions de date](i18n/dates.ts) un objet `Date` ou un nombre de millisecondes depuis l’époque Unix. Utilisez la même langue de route (`fr` ou `en`) et le même fuseau horaire sur le serveur et dans le navigateur. Les deux fonctions renvoient `null` si la date ou le fuseau est invalide.
+
+```ts
+import { formatDate, formatDateTime } from '@/i18n/dates'
+
+const instant = new Date('2026-03-29T00:30:00Z')
+formatDate(instant, { locale: 'fr', timeZone: 'Europe/Paris' }) // 29 mars 2026
+formatDateTime(instant, { locale: 'en', timeZone: 'America/New_York' }) // March 28th, 2026 at 8:30 PM
+```
+
+`date-fns` utilise les formats longs français et anglais américain. Lancez `pnpm test i18n/dates.test.ts` sous Node.js (UTC) et `pnpm test:browser` dans Chromium (`Asia/Tokyo`) pour vérifier les mêmes résultats dans les deux environnements.
 
 ### Choisir le thème
 
@@ -294,7 +309,7 @@ pnpm exec playwright install chromium
 Libérez le port 3100 et lancez `pnpm run check` à la racine du dépôt. La commande enchaîne les étapes suivantes et s’arrête au premier échec avec un code de sortie non nul. Elle renvoie `0` si tout réussit.
 
 1. Gitleaks analyse les changements indexés, puis `pnpm validate` lance Prettier, ESLint, TypeScript et Knip.
-2. Vitest mesure la couverture, puis teste les stories dans Chromium. Storybook compile ensuite le catalogue local.
+2. Vitest mesure la couverture, puis teste les dates et les stories dans Chromium. Storybook compile ensuite le catalogue local.
 3. Next.js compile l’application. Playwright démarre cette version sur `127.0.0.1:3100` et exécute les parcours et les tests d’accessibilité sans réutiliser le serveur de développement.
 
 La [CI](.github/workflows/ci.yml) parallélise les contrôles, vérifie le titre de la PR et analyse les commits entrants. En local, les tests des stories s’ajoutent au build Storybook. Les rapports restent sur la machine et la commande ne publie rien sur Chromatic.
