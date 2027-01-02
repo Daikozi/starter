@@ -135,6 +135,26 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 The command generates the component, its content, a CSF 4 story and a test that calls `Default.run()`. The independent flags add Tailwind styles, a TypeScript validation example and a utility function. Existing folders are left untouched. For a page, connect the component to a route in `app/` afterwards. Run `pnpm validate` and `pnpm test` after customization.
 
+### Import a shadcn/ui component
+
+[components.json](components.json) directs UI primitives to `@/components/designSystem`. Next.js and Storybook share the Tailwind variables in [globals.css](app/globals.css). The `.dark` class applies the dark palette to its container. Explore both palettes under **Design System → Input**.
+
+To add a multiline field, first preview the files and dependencies proposed by the [shadcn/ui CLI](https://ui.shadcn.com/docs/cli#add).
+
+```bash
+pnpm exec shadcn add textarea --dry-run
+```
+
+The CLI does not detect components already stored in PascalCase folders. Keep existing primitives and adjust imports to use them. For a new component, run the following commands from the repository root.
+
+```bash
+pnpm component designSystem Textarea && pnpm exec shadcn add textarea
+```
+
+1. In `components/designSystem/`, move `textarea.tsx` to `Textarea/Textarea.tsx`, replacing only the generated placeholder. Keep the [shadcn MIT notice](docs/licenses/shadcn.md) as shown in [Input](components/designSystem/Input/Input.tsx).
+2. Update imports to use `@/components/designSystem/Textarea/Textarea`. Arrange each new primitive the CLI adds in its own folder. Avoid `--overwrite`.
+3. Adapt the content, CSF 4 stories and story tests in the same folder. Run `pnpm run check`.
+
 ### Validate a form with Zod
 
 The [account form schema](components/container/AccountForm/AccountForm.schema.ts) runs in the browser and on the server. Call `accountFormSchema.safeParse(input)` and check `result.success`. On success, `result.data` contains the normalized display name and the trimmed email address. On failure, each entry in `result.error.issues` identifies the field in `path` and provides a translation key in `message`, such as `account.email.invalid`.

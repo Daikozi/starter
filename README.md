@@ -135,6 +135,26 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 La commande génère le composant, son contenu, une story CSF 4 et un test qui exécute `Default.run()`. Les options indépendantes ajoutent les styles Tailwind, un exemple de validation TypeScript et une fonction utilitaire. Un dossier existant reste intact. Pour une page, reliez ensuite le composant à une route dans `app/`. Lancez `pnpm validate` et `pnpm test` après personnalisation.
 
+### Importer un composant shadcn/ui
+
+[components.json](components.json) dirige les primitives vers `@/components/designSystem`. Next.js et Storybook partagent les variables Tailwind de [globals.css](app/globals.css). La classe `.dark` active la palette sombre sur son conteneur. Retrouvez les deux rendus dans **Design System → Input**.
+
+Pour ajouter un champ multiligne, vérifiez d’abord les fichiers et les dépendances proposés par la [CLI shadcn/ui](https://ui.shadcn.com/docs/cli#add).
+
+```bash
+pnpm exec shadcn add textarea --dry-run
+```
+
+La CLI ne détecte pas les composants déjà rangés dans un dossier PascalCase. Si une primitive existe, conservez-la et adaptez les imports. Pour un nouveau composant, lancez depuis la racine du dépôt les commandes suivantes.
+
+```bash
+pnpm component designSystem Textarea && pnpm exec shadcn add textarea
+```
+
+1. Dans `components/designSystem/`, déplacez `textarea.tsx` vers `Textarea/Textarea.tsx` en remplaçant uniquement l’exemple du générateur. Conservez la [mention MIT de shadcn](docs/licenses/shadcn.md) comme dans [Input](components/designSystem/Input/Input.tsx).
+2. Corrigez les imports vers `@/components/designSystem/Textarea/Textarea`. Répétez cette étape de rangement pour chaque nouvelle primitive ajoutée par la CLI. Évitez `--overwrite`.
+3. Adaptez les textes, les stories CSF 4 et leurs tests dans le même dossier. Lancez `pnpm run check`.
+
 ### Valider un formulaire avec Zod
 
 Le [schéma du formulaire de compte](components/container/AccountForm/AccountForm.schema.ts) s’utilise dans le navigateur et sur le serveur. Appelez `accountFormSchema.safeParse(input)` et vérifiez `result.success`. En cas de succès, `result.data` contient le nom normalisé et l’adresse e-mail sans espaces aux extrémités. En cas d’échec, chaque entrée de `result.error.issues` indique le champ dans `path` et une clé de traduction dans `message`, par exemple `account.email.invalid`.
