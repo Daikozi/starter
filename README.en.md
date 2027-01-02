@@ -92,6 +92,7 @@ If validation fails, correct the variable named in the error. The validation mes
 | `pnpm test`            | Run the unit and component tests once with Vitest                           |
 | `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`      | Rerun affected tests as files change                                        |
+| `pnpm test:browser`    | Check date formats in Chromium                                              |
 | `pnpm test:a11y`       | Check page accessibility with axe-core and Playwright                       |
 | `pnpm test:visual`     | Publish Storybook to Chromatic for visual comparisons (token required)      |
 | `pnpm test:e2e`        | Test the application in Chromium with Playwright                            |
@@ -142,6 +143,20 @@ Open the [French](http://localhost:3000/fr) or [English](http://localhost:3000/e
 Keep translations in each component’s `.content.ts` file. The [catalog](i18n/messages.ts) fills in missing English messages from the French version of each component. For example, the **Français** link on `/en` uses the French label from [Home.content.ts](components/pages/Home/Home.content.ts).
 
 The server reads the route locale in [i18n/request.ts](i18n/request.ts). The layout sets `<html lang>` and sends the browser the messages for `ThemePicker` and [GreetingCounter](components/container/GreetingCounter/). Click **Say hello** twice to try ICU plurals. In Storybook, compare **Pages → Home → Default** and **French**.
+
+### Display a date
+
+Pass a `Date` or a Unix timestamp in milliseconds to the [date helpers](i18n/dates.ts). Use the same route locale (`fr` or `en`) and time zone on the server and in the browser. Both helpers return `null` for an invalid date or time zone.
+
+```ts
+import { formatDate, formatDateTime } from '@/i18n/dates'
+
+const instant = new Date('2026-03-29T00:30:00Z')
+formatDate(instant, { locale: 'fr', timeZone: 'Europe/Paris' }) // 29 mars 2026
+formatDateTime(instant, { locale: 'en', timeZone: 'America/New_York' }) // March 28th, 2026 at 8:30 PM
+```
+
+`date-fns` uses the French and US English long formats. Run `pnpm test i18n/dates.test.ts` in Node.js (UTC) and `pnpm test:browser` in Chromium (`Asia/Tokyo`) to verify the same results in both environments.
 
 ### Choose the theme
 
@@ -294,7 +309,7 @@ pnpm exec playwright install chromium
 Make sure port 3100 is free and run `pnpm run check` from the repository root. The command runs these steps in order and stops at the first failure with a nonzero exit code. It returns `0` when all checks pass.
 
 1. Gitleaks scans staged changes, then `pnpm validate` runs Prettier, ESLint, TypeScript and Knip.
-2. Vitest measures coverage, then tests the stories in Chromium. Storybook builds the local catalog.
+2. Vitest measures coverage, then tests dates and stories in Chromium. Storybook builds the local catalog.
 3. Next.js builds the application. Playwright starts that build on `127.0.0.1:3100` and runs the end-to-end and accessibility tests without reusing the development server.
 
 [CI](.github/workflows/ci.yml) runs checks in parallel, validates the PR title and scans incoming commits. The local command also tests the stories in addition to building Storybook. Reports stay on your machine and the command never publishes to Chromatic.

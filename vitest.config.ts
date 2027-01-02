@@ -65,6 +65,20 @@ export default defineConfig({
       },
       {
         extends: true,
+        test: {
+          name: 'browser',
+          include: ['i18n/dates.test.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            // Repeat the server assertions outside UTC to catch implicit local dates.
+            provider: playwright({ contextOptions: { timezoneId: 'Asia/Tokyo' } }),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+      {
+        extends: true,
         plugins: [storybookTest()],
         // Prebundle the preview imports so Vite does not reload Chromium during the first run.
         optimizeDeps: {
