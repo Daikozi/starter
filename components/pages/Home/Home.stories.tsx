@@ -9,3 +9,4 @@ const meta = preview.meta({
 })
 
 export const Default = meta.story({})
+export const French = meta.story({ globals: { locale: 'fr' } })

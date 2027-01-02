@@ -36,22 +36,22 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Ouvrez [localhost:3000](http://localhost:3000), puis remplacez « Hello world! » dans [Home.content.ts](components/pages/Home/Home.content.ts). La page se met à jour automatiquement.
+Ouvrez [localhost:3000/fr](http://localhost:3000/fr), puis remplacez « Bonjour le monde ! » dans [Home.content.ts](components/pages/Home/Home.content.ts). La page se met à jour automatiquement.
 
 Avant le premier commit, lancez `pnpm secrets:install` pour installer Gitleaks dans le projet. Le [guide des hooks Git](CONTRIBUTING.md#hooks-git) décrit les contrôles avant commit et push.
 
 ## Personnalisation
 
-| Pour modifier…                                | Commencez par…                                                                        |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Le nom du projet                              | Le champ `name` de [package.json](package.json)                                       |
-| Le titre, la description et la langue du site | [app/layout.tsx](app/layout.tsx)                                                      |
-| La page d’accueil                             | [Home.tsx](components/pages/Home/Home.tsx) · [app/page.tsx](app/page.tsx)             |
-| Les styles globaux et Tailwind CSS            | [app/globals.css](app/globals.css)                                                    |
-| Les alias et les conventions d’import         | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) et [Prettier](.prettierrc) |
+| Pour modifier…                                | Commencez par…                                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Le nom du projet                              | Le champ `name` de [package.json](package.json)                                                   |
+| Le titre, la description et la langue du site | [`app/[locale]/layout.tsx`](app/%5Blocale%5D/layout.tsx)                                          |
+| La page d’accueil                             | [Home.tsx](components/pages/Home/Home.tsx) · [`app/[locale]/page.tsx`](app/%5Blocale%5D/page.tsx) |
+| Les styles globaux et Tailwind CSS            | [app/globals.css](app/globals.css)                                                                |
+| Les alias et les conventions d’import         | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) et [Prettier](.prettierrc)             |
 
 L’alias `@/` pointe vers la racine du projet. Dans un même dossier, utilisez un import relatif comme `./Button`.
-ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens internes, créez votre composant `Link` et adaptez la règle à son emplacement, ou autorisez `next/link` dans [la configuration ESLint](eslint.config.js).
+Pour les liens internes, importez `Link` depuis [@/i18n/navigation](i18n/navigation.ts) pour conserver la langue de la route. ESLint interdit l’import direct de `next/link`.
 
 > [!NOTE]
 > Le dépôt GitHub est public. Le champ `"private": true` de `package.json` empêche la publication accidentelle du projet sur npm.
@@ -135,11 +135,19 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 La commande génère le composant, son contenu, une story CSF 4 et un test qui exécute `Default.run()`. Les options indépendantes ajoutent les styles Tailwind, un exemple de validation TypeScript et une fonction utilitaire. Un dossier existant reste intact. Pour une page, reliez ensuite le composant à une route dans `app/`. Lancez `pnpm validate` et `pnpm test` après personnalisation.
 
+### Changer de langue
+
+Ouvrez [la page en français](http://localhost:3000/fr) ou [la page en anglais](http://localhost:3000/en). À la racine `/`, [le proxy](proxy.ts) de `next-intl` utilise le dernier choix de langue, puis les préférences du navigateur et enfin le français. Une adresse explicite comme `/en` a priorité. Une langue inconnue comme `/de` renvoie une erreur 404.
+
+Placez les textes dans le fichier `.content.ts` du composant. [Le catalogue](i18n/messages.ts) complète les messages anglais manquants avec les textes français de chaque composant. Par exemple, le lien **Français** sur `/en` reprend le libellé de [Home.content.ts](components/pages/Home/Home.content.ts).
+
+Le serveur lit la langue de la route dans [i18n/request.ts](i18n/request.ts). Le layout renseigne `<html lang>` et transmet au navigateur les messages de `ThemePicker` et de [GreetingCounter](components/container/GreetingCounter/). Cliquez deux fois sur **Dire bonjour** pour tester les pluriels ICU. Dans Storybook, comparez **Pages → Home → Default** et **French**.
+
 ### Choisir le thème
 
-Sur l’accueil, utilisez la touche Tab pour atteindre [ThemePicker](components/container/ThemePicker/), puis les flèches pour choisir **System**, **Light** ou **Dark**. Par défaut, **System** suit les changements du système. Un choix explicite reste actif entre les pages et après rechargement grâce à la clé `theme` de `localStorage`.
+Sur l’accueil, utilisez la touche Tab pour atteindre [ThemePicker](components/container/ThemePicker/), puis les flèches pour choisir **Système**, **Clair** ou **Sombre**. Par défaut, **Système** suit les changements du système. Un choix explicite reste actif entre les pages et après rechargement grâce à la clé `theme` de `localStorage`.
 
-Le [layout racine](app/layout.tsx) utilise `next-themes` pour appliquer la classe `light` ou `dark` sur `<html>` avant l’hydratation. Utilisez les classes Tailwind `bg-background` et `text-foreground` pour suivre cette palette.
+Le [layout racine](app/%5Blocale%5D/layout.tsx) utilise `next-themes` pour appliquer la classe `light` ou `dark` sur `<html>` avant l’hydratation. Utilisez les classes Tailwind `bg-background` et `text-foreground` pour suivre cette palette.
 
 Dans Storybook, le menu **Theme** (pinceau) de la barre d’outils change l’interface, la documentation et les exemples. Le choix reste dans l’URL quand vous passez d’une story à l’autre. Essayez aussi **Container → ThemePicker → Default** au clavier. Les scénarios qui imposent un thème, comme **Input → Dark**, désactivent temporairement le menu et conservent votre préférence.
 
@@ -218,9 +226,7 @@ Gardez les simulations dans les tests et les exemples. Vitest utilise MSW sous N
 
 Lancez `pnpm test:coverage` pour afficher le résumé et ouvrez `coverage/index.html` pour repérer les lignes non exécutées. Le même dossier contient les rapports LCOV (`lcov.info`) et Cobertura (`cobertura-coverage.xml`). Git ignore ces fichiers. La commande `pnpm test` reste sans collecte de couverture.
 
-La [configuration Vitest](vitest.config.ts) inclut les modules JavaScript et TypeScript de l’application, même ceux qu’aucun test n’importe. Elle exclut notamment les tests, les scripts d’outillage, les configurations et le code généré. Les parcours Playwright ne contribuent pas à cette mesure.
-
-Avec les exemples fournis, Vitest couvre **90 % des lignes**, **90,32 % des instructions**, **87,5 % des fonctions** et les **7 branches**. Le rendu de `app/layout.tsx` est vérifié lors des parcours Playwright et reste hors de la couverture mesurée par Vitest.
+La [configuration Vitest](vitest.config.ts) inclut les modules JavaScript et TypeScript de l’application, même ceux qu’aucun test n’importe. Elle exclut notamment les tests, les scripts d’outillage, les configurations et le code généré. Playwright vérifie le layout et les routes localisées en dehors de cette mesure.
 
 Pour la revue, nous proposons de maintenir au moins 40 % des lignes et des instructions et 50 % des fonctions. Ces seuils sont indicatifs. Réévaluez-les à mesure que l’application évolue.
 
@@ -233,13 +239,13 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-[Playwright](playwright.config.ts) réutilise le serveur local sur `http://127.0.0.1:3000` ou démarre `pnpm dev` si le port est libre. Le [scénario d’accueil](e2e/home.spec.ts) vérifie que la page répond et que le message « Hello world! » est visible dans la zone principale. Adaptez-le lorsque vous personnalisez la page.
+[Playwright](playwright.config.ts) réutilise le serveur local sur `http://127.0.0.1:3000` ou démarre `pnpm dev` si le port est libre. Le [scénario d’accueil](e2e/home.spec.ts) vérifie les accès directs, le changement de langue, les pluriels et les valeurs de repli. Adaptez-le lorsque vous personnalisez la page.
 
 Ouvrez le rapport avec `pnpm exec playwright show-report`. En cas d’échec, ouvrez la trace depuis le rapport ou lancez `pnpm exec playwright show-trace chemin/vers/trace.zip`. Les traces excluent les captures d’écran, les instantanés du DOM, les sources et les pièces jointes. Les actions et les messages d’erreur peuvent contenir des valeurs saisies. Utilisez uniquement des données fictives.
 
 ### Accessibilité des pages
 
-Après l’installation de Chromium, lancez `pnpm test:a11y` pour exécuter les scénarios Playwright marqués `@a11y`. Le [test d’accueil](e2e/home.spec.ts) analyse toute la page `/` avec les règles par défaut d’axe-core. Ces scénarios font aussi partie de `pnpm test:e2e` et bloquent la CI en cas de violation.
+Après l’installation de Chromium, lancez `pnpm test:a11y` pour exécuter les scénarios Playwright marqués `@a11y`. Le [test d’accueil](e2e/home.spec.ts) analyse les pages `/fr` et `/en` avec les règles par défaut d’axe-core. Ces scénarios font aussi partie de `pnpm test:e2e` et bloquent la CI en cas de violation.
 
 Le terminal indique la règle, le sélecteur concerné et une piste de correction. Dans `pnpm exec playwright show-report`, ouvrez le test puis la pièce jointe `axe-results.json`. Les entrées `violations` font échouer le test. Les entrées `incomplete` demandent une vérification humaine.
 
@@ -247,8 +253,8 @@ Pour couvrir un autre état, ajoutez un test marqué `@a11y`, attendez que le co
 
 Complétez l’analyse automatique par ces vérifications manuelles sur le build de production.
 
-- **Clavier et focus** — Parcourez les contrôles avec Tab et Maj + Tab. Vérifiez que le focus reste visible, suit un ordre logique et ne se bloque pas. Testez Entrée, Espace et Échap selon le contrôle. L’accueil initial ne contient aucun contrôle interactif.
-- **Lecteur d’écran** — Avec VoiceOver ou NVDA, rejoignez le repère principal et vérifiez que « Hello world! » est annoncé comme titre de niveau 1. Pour les parcours interactifs, vérifiez aussi les noms, les états et les messages d’erreur.
+- **Clavier et focus** — Parcourez les contrôles avec Tab et Maj + Tab. Vérifiez que le focus reste visible, suit un ordre logique et ne se bloque pas. Testez Entrée, Espace et Échap selon le contrôle. Sur l’accueil, changez de thème, passez à l’autre langue et activez le compteur.
+- **Lecteur d’écran** — Avec VoiceOver ou NVDA, rejoignez le repère principal sur `/fr` et vérifiez que « Bonjour le monde ! » est annoncé comme titre de niveau 1. Pour les parcours interactifs, vérifiez aussi les noms, les états et les messages d’erreur.
 
 ### Régressions visuelles avec Chromatic
 

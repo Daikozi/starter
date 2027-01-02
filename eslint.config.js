@@ -13,7 +13,7 @@ import { configs as tseslintConfigs } from 'typescript-eslint'
 import { rules } from './scripts/eslint/local-rules.js'
 
 const componentLayers = ['designSystem', 'presentationals', 'container', 'pages']
-const restrictedPaths = [{ name: 'next/link', message: 'Use @/components/designSystem/Link/Link instead.' }]
+const restrictedPaths = [{ name: 'next/link', message: 'Import Link from @/i18n/navigation to preserve the locale.' }]
 
 const vitestFiles = ['**/*.{test,spec}.?(c|m)[jt]s?(x)', 'tests/setup*.ts']
 const vitestGlobals = [
