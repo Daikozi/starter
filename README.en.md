@@ -56,6 +56,15 @@ ESLint blocks direct imports from `next/link`. Before adding internal links, cre
 > [!NOTE]
 > The GitHub repository is public. The `"private": true` field in `package.json` prevents accidental publication to npm.
 
+### Environment variables
+
+The starter runs and builds without an `.env` file or external services. To customize your local setup, add the variables you need to `.env.local` and restart Next.js. [T3 Env](https://env.t3.gg/docs/nextjs) and Zod validate them when [next.config.ts](next.config.ts) loads. Empty strings count as missing values.
+
+- **Browser** — Import `clientEnv` from [`@/env/client`](env/client.ts). The optional `NEXT_PUBLIC_APP_URL` accepts an HTTP or HTTPS URL without credentials. Values prefixed with `NEXT_PUBLIC_` are public and fixed at build time. Never use this prefix for secrets.
+- **Server** — Import `serverEnv` from [`@/env/server`](env/server.ts). By default, `DATABASE_ENABLED` is `false` and `DATABASE_URL` is ignored. With `DATABASE_ENABLED=true`, supply a `postgres://` or `postgresql://` URL with a host. Validation checks the format without opening a connection.
+
+If validation fails, correct the variable named in the error. The validation message never includes its value.
+
 ## Commands
 
 | Command                | What it does                                                                |

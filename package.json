@@ -46,6 +46,7 @@
     "secrets:check": "node scripts/gitleaks.js staged"
   },
   "dependencies": {
+    "@t3-oss/env-nextjs": "0.13.11",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
