@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
+
 beforeEach(() => {
   vi.resetModules()
   vi.stubEnv('DATABASE_ENABLED', undefined)
@@ -17,6 +20,18 @@ it('loads the Next.js configuration without external services', async () => {
   expect(clientEnv.NEXT_PUBLIC_APP_URL).toBeUndefined()
   expect(serverEnv.DATABASE_ENABLED).toBe(false)
   expect(serverEnv.DATABASE_URL).toBeUndefined()
+})
+
+it('keeps .env.example in sync with both schemas and runs without PostgreSQL', async () => {
+  const example = parseEnv(readFileSync('.env.example', 'utf8'))
+  for (const [key, value] of Object.entries(example)) vi.stubEnv(key, value)
+
+  const { clientEnv } = await import('./client')
+  const { serverEnv } = await import('./server')
+
+  expect(Object.keys(example).sort()).toEqual([...Object.keys(clientEnv), ...Object.keys(serverEnv)].sort())
+  expect(serverEnv.DATABASE_ENABLED).toBe(false)
+  expect(example.DATABASE_URL === '').toBe(true)
 })
 
 it.each(['', 'false'])('ignores a stale connection string when PostgreSQL is disabled (%j)', async (flag) => {

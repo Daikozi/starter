@@ -38,8 +38,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Only the root environment template belongs in Git.
 .env*
+!/.env.example
 
 # vercel
 .vercel
