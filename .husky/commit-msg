@@ -1,5 +1,5 @@
 if [ -z "$(git stripspace --strip-comments < "$1")" ]; then
-  echo 'Missing commit title. Example for st-42: [ST-42] Ajouter la recherche' >&2
+  echo 'Missing commit title. Example for st-42: feat: [ST-42] Ajouter la recherche' >&2
   exit 1
 fi
 

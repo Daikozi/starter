@@ -18,18 +18,21 @@ Keep secrets, personal data and details that could be used to exploit a vulnerab
 
 Use the issue number assigned by GitHub in the upstream repository. For issue **#42**, the identifier is **ST-42**, even if GitHub gives the pull request a different number.
 
-| Item                                  | Example              |
-| ------------------------------------- | -------------------- |
-| Issue title after creation            | `[ST-42] Add search` |
-| Branch                                | `st-42`              |
-| First commit and pull request title   | `[ST-42] Add search` |
-| Closing keyword in the PR description | `Closes #42`         |
+| Item                                  | Example                    |
+| ------------------------------------- | -------------------------- |
+| Issue title after creation            | `[ST-42] Add search`       |
+| Branch                                | `st-42`                    |
+| First commit, PR and squash title     | `feat: [ST-42] Add search` |
+| Closing keyword in the PR description | `Closes #42`               |
 
-If you cannot rename the issue, add the prefix to its title when writing the first commit and pull request. Later commits can describe individual changes.
+Place the change type before the full issue title. If you cannot rename the issue, add its identifier yourself when writing the commit and PR titles.
 
-On `st-42`, the `commit-msg` hook runs Commitlint offline to check that the first line of the first commit starts with `[ST-42] ` and includes a title. It uses local references to `main` and ignores merge commits. Later commits can use a descriptive title such as `Fix keyboard navigation`.
+- Use `fix:` for a bug fix, `feat:` for a compatible feature and `feat!:` for a breaking change. Explain how to migrate in the PR for a breaking change.
+- For changes without release impact, use `docs:`, `chore:`, `test:`, `ci:` or `refactor:`.
 
-During review, compare the full first commit title and the PR title with the GitHub issue, especially after an `amend` or `rebase`. The hook does not contact GitHub or retroactively check rewritten messages.
+On `st-N`, the `commit-msg` hook checks the first commit offline for a valid type, matching issue number and nonempty title. It skips merge commits and allows free-form follow-up messages. CI also checks the PR title, including edits.
+
+During review, compare the title with the issue and check that the type reflects the whole contribution. Use the reviewed PR title when squash merging. [Release Please](docs/release-please.en.md) reads the message that lands on `main`.
 
 ## 3. Prepare your branch
 

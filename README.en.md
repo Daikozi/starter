@@ -207,6 +207,10 @@ CI=true pnpm test:e2e
 
 To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all nine jobs on the PR, then check the merge commit’s `push` run in **Actions**.
 
+### Starter releases
+
+Use `fix:` for a patch, `feat:` for a backward-compatible feature and `feat!:` for a breaking change. Keep the issue identifier after the prefix, for example `feat: [ST-42] Add search`. [Release Please](docs/release-please.en.md) prepares the version and changelog in a dedicated PR. Merging it publishes the release on GitHub.
+
 ### Renovate policy
 
 Once enabled, [Renovate](renovate.json) groups related dependencies and opens regular pull requests between midnight and 6 a.m. Paris time. Up to five regular pull requests can be open at once.

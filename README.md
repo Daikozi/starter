@@ -207,6 +207,10 @@ CI=true pnpm test:e2e
 
 Pour vérifier une évolution de la CI, utilisez une PR de test. Faites échouer un contrôle, puis simulez une étape requise ignorée avec `if: false` sur sa commande. Dans les deux cas, vérifiez que `production` est ignoré et que `validate-and-build` bloque la fusion. Rétablissez le workflow et vérifiez les neuf jobs sur la PR, puis sur l’événement `push` du commit de fusion dans **Actions**.
 
+### Versions du starter
+
+Utilisez `fix:` pour un correctif, `feat:` pour un ajout compatible et `feat!:` pour une rupture. Conservez le numéro du ticket après le préfixe, par exemple `feat: [ST-42] Ajouter la recherche`. [Release Please](docs/release-please.md) prépare la version et le changelog dans une PR dédiée. Sa fusion déclenche la publication sur GitHub.
+
 ### Politique Renovate
 
 Une fois activé, [Renovate](renovate.json) regroupe les dépendances par famille et ouvre les pull requests ordinaires entre minuit et 6 h, heure de Paris. Cinq peuvent être ouvertes simultanément.

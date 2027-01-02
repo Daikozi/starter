@@ -1,4 +1,6 @@
-<!-- Reprendre le titre du ticket, préfixe [ST-N] inclus. Use the full issue title, including [ST-N]. -->
+<!-- Titre de PR et de squash / PR and squash title: feat: [ST-42] Ajouter la recherche -->
+<!-- fix: patch | feat: minor | feat!: major | docs:, chore:, test:, ci:, refactor: no release -->
+<!-- Pour feat!, expliquer la migration. For feat!, include migration steps. -->
 <!-- Remplacer N par le numéro du ticket terminé par cette PR. Pour une PR partielle, utiliser Refs #N. -->
 <!-- Replace N with the issue number this PR completes. For partial work, use Refs #N. -->
 

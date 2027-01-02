@@ -18,18 +18,21 @@ Ne publiez jamais de secrets, de données personnelles ou de détails permettant
 
 Utilisez le numéro attribué par GitHub dans le dépôt d’origine. Pour l’issue **#42**, le préfixe est **ST-42**, même si la pull request reçoit un autre numéro.
 
-| Élément                                    | Exemple                        |
-| ------------------------------------------ | ------------------------------ |
-| Titre de l’issue après création            | `[ST-42] Ajouter la recherche` |
-| Branche                                    | `st-42`                        |
-| Premier commit et titre de la pull request | `[ST-42] Ajouter la recherche` |
-| Clôture dans la description de la PR       | `Closes #42`                   |
+| Élément                               | Exemple                              |
+| ------------------------------------- | ------------------------------------ |
+| Titre de l’issue après création       | `[ST-42] Ajouter la recherche`       |
+| Branche                               | `st-42`                              |
+| Premier commit, PR et titre du squash | `feat: [ST-42] Ajouter la recherche` |
+| Clôture dans la description de la PR  | `Closes #42`                         |
 
-Si vous ne pouvez pas renommer le ticket, reprenez son titre avec le préfixe dans le premier commit et la pull request. Les commits suivants peuvent décrire chaque correction séparément.
+Placez le type de changement avant le titre complet du ticket. Si vous ne pouvez pas renommer l’issue, ajoutez vous-même son identifiant au titre du commit et de la PR.
 
-Sur `st-42`, le hook `commit-msg` utilise Commitlint pour vérifier hors ligne que la première ligne du premier commit commence par `[ST-42] ` et contient un titre. Il s’appuie sur les références locales de `main` et ignore les commits de fusion. Les commits suivants peuvent porter un titre libre, par exemple `Corriger la navigation au clavier`.
+- `fix:` corrige un défaut, `feat:` ajoute une fonctionnalité compatible et `feat!:` introduit une rupture. En cas de rupture, expliquez la migration dans la PR.
+- Pour un changement sans impact sur la version, utilisez `docs:`, `chore:`, `test:`, `ci:` ou `refactor:`.
 
-Lors de la revue, comparez le titre complet du premier commit et celui de la PR avec le ticket GitHub, en particulier après un `amend` ou un `rebase`. Le hook ne consulte pas GitHub et ne contrôle pas rétroactivement les messages réécrits.
+Sur `st-N`, le hook `commit-msg` vérifie hors ligne le type, le numéro du ticket et la présence d’un titre sur le premier commit. Il ignore les fusions et laisse les commits de suivi libres. La CI vérifie aussi le titre de la PR, y compris après modification.
+
+Lors de la revue, comparez le titre avec celui du ticket et vérifiez que le type reflète toute la contribution. Pour la fusion par squash, reprenez le titre validé de la PR. [Release Please](docs/release-please.md) lit le message qui arrive sur `main`.
 
 ## 3. Préparer la branche
 
