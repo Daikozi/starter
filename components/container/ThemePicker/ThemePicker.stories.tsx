@@ -5,7 +5,7 @@ import { expect } from 'storybook/test'
 import { ThemePicker } from './ThemePicker'
 import { themePickerContent } from './ThemePicker.content'
 
-const { options } = themePickerContent
+const options = themePickerContent.en
 
 const meta = preview.meta({
   title: 'Container/ThemePicker',

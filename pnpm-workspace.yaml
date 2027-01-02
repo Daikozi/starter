@@ -2,8 +2,10 @@ minimumReleaseAge: 20160
 minimumReleaseAgeExcludePrune: true
 saveExact: true
 
-# Use the platform binary installed with esbuild's optional dependencies.
+# Use the platform binaries supplied by optional dependencies.
 allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
   esbuild: false
 
 # Versions in the original lockfile that were less than 14 days old.

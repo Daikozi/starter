@@ -36,22 +36,22 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and replace “Hello world!” in [Home.content.ts](components/pages/Home/Home.content.ts). The page updates automatically.
+Open [localhost:3000/en](http://localhost:3000/en) and replace “Hello world!” in [Home.content.ts](components/pages/Home/Home.content.ts). The page updates automatically.
 
 Before your first commit, run `pnpm secrets:install` to install Gitleaks in the project. The [Git hooks guide](CONTRIBUTING.en.md#git-hooks) describes the checks that run before commits and pushes.
 
 ## Customization
 
-| To change…                           | Start with…                                                                            |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| Project name                         | The `name` field in [package.json](package.json)                                       |
-| Site title, description and language | [app/layout.tsx](app/layout.tsx)                                                       |
-| Home page                            | [Home.tsx](components/pages/Home/Home.tsx) · [app/page.tsx](app/page.tsx)              |
-| Global styles and Tailwind CSS       | [app/globals.css](app/globals.css)                                                     |
-| Path aliases and import conventions  | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) and [Prettier](.prettierrc) |
+| To change…                           | Start with…                                                                                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Project name                         | The `name` field in [package.json](package.json)                                                  |
+| Site title, description and language | [`app/[locale]/layout.tsx`](app/%5Blocale%5D/layout.tsx)                                          |
+| Home page                            | [Home.tsx](components/pages/Home/Home.tsx) · [`app/[locale]/page.tsx`](app/%5Blocale%5D/page.tsx) |
+| Global styles and Tailwind CSS       | [app/globals.css](app/globals.css)                                                                |
+| Path aliases and import conventions  | [tsconfig.json](tsconfig.json), [ESLint](eslint.config.js) and [Prettier](.prettierrc)            |
 
 The `@/` alias points to the project root. For files in the same directory, use a relative import such as `./Button`.
-ESLint blocks direct imports from `next/link`. Before adding internal links, create your own `Link` component and update the rule to point to it, or allow `next/link` in the [ESLint configuration](eslint.config.js).
+For internal links, import `Link` from [@/i18n/navigation](i18n/navigation.ts) to keep the current locale. ESLint blocks direct imports from `next/link`.
 
 > [!NOTE]
 > The GitHub repository is public. The `"private": true` field in `package.json` prevents accidental publication to npm.
@@ -135,11 +135,19 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 The command generates the component, its content, a CSF 4 story and a test that calls `Default.run()`. The independent flags add Tailwind styles, a TypeScript validation example and a utility function. Existing folders are left untouched. For a page, connect the component to a route in `app/` afterwards. Run `pnpm validate` and `pnpm test` after customization.
 
+### Switch languages
+
+Open the [French](http://localhost:3000/fr) or [English](http://localhost:3000/en) home page. At `/`, the [next-intl proxy](proxy.ts) checks the last language selection, then the browser preferences, and falls back to French. An explicit path such as `/en` takes precedence. An unknown locale such as `/de` returns a 404.
+
+Keep translations in each component’s `.content.ts` file. The [catalog](i18n/messages.ts) fills in missing English messages from the French version of each component. For example, the **Français** link on `/en` uses the French label from [Home.content.ts](components/pages/Home/Home.content.ts).
+
+The server reads the route locale in [i18n/request.ts](i18n/request.ts). The layout sets `<html lang>` and sends the browser the messages for `ThemePicker` and [GreetingCounter](components/container/GreetingCounter/). Click **Say hello** twice to try ICU plurals. In Storybook, compare **Pages → Home → Default** and **French**.
+
 ### Choose the theme
 
 On the home page, press Tab to reach [ThemePicker](components/container/ThemePicker/), then use the arrow keys to select **System**, **Light** or **Dark**. The default **System** option follows changes to the system preference. An explicit choice persists across pages and reloads under the `theme` key in `localStorage`.
 
-The [root layout](app/layout.tsx) uses `next-themes` to apply the `light` or `dark` class to `<html>` before hydration. Use the Tailwind classes `bg-background` and `text-foreground` to follow this palette.
+The [root layout](app/%5Blocale%5D/layout.tsx) uses `next-themes` to apply the `light` or `dark` class to `<html>` before hydration. Use the Tailwind classes `bg-background` and `text-foreground` to follow this palette.
 
 In Storybook, the **Theme** toolbar menu (paintbrush) changes the interface, docs and examples. The URL keeps your selection as you navigate between stories. Try **Container → ThemePicker → Default** with the keyboard too. Stories with a fixed theme, such as **Input → Dark**, temporarily disable the menu and preserve your preference.
 
@@ -218,9 +226,7 @@ Keep mocks in tests and examples. Vitest uses MSW in Node.js, including when run
 
 Run `pnpm test:coverage` for a summary and open `coverage/index.html` to find uncovered lines. The same directory contains LCOV (`lcov.info`) and Cobertura (`cobertura-coverage.xml`) reports. Git ignores these files. The regular `pnpm test` command skips coverage collection.
 
-The [Vitest configuration](vitest.config.ts) includes JavaScript and TypeScript application modules even when no test imports them. It excludes tests, tooling scripts, configuration files and generated code. Playwright runs do not contribute to Vitest coverage.
-
-With the sample components, Vitest covers **90% of lines**, **90.32% of statements**, **87.5% of functions** and all **7 branches**. Playwright exercises `app/layout.tsx` outside Vitest’s coverage measurement.
+The [Vitest configuration](vitest.config.ts) includes JavaScript and TypeScript application modules even when no test imports them. It excludes tests, tooling scripts, configuration files and generated code. Playwright exercises the layout and localized routes outside this measurement.
 
 For code review, we suggest keeping lines and statements at or above 40% and functions at or above 50%. These thresholds are advisory. Revisit them as the application grows.
 
@@ -233,13 +239,13 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-[Playwright](playwright.config.ts) reuses the local server at `http://127.0.0.1:3000` or runs `pnpm dev` if the port is free. The [home page scenario](e2e/home.spec.ts) checks that the page responds and “Hello world!” is visible in the main content. Update it when you customize the page.
+[Playwright](playwright.config.ts) reuses the local server at `http://127.0.0.1:3000` or runs `pnpm dev` if the port is free. The [home page scenario](e2e/home.spec.ts) checks direct visits, language switching, plurals and fallbacks. Update it when you customize the page.
 
 Open the report with `pnpm exec playwright show-report`. If a test fails, open the trace from the report or run `pnpm exec playwright show-trace path/to/trace.zip`. Traces exclude screenshots, DOM snapshots, source files and attachments. Actions and error messages may contain input values. Use synthetic data only.
 
 ### Page accessibility
 
-After installing Chromium, run `pnpm test:a11y` to select Playwright tests tagged `@a11y`. The [home page test](e2e/home.spec.ts) checks the entire `/` page with the default axe-core rules. These tests also run as part of `pnpm test:e2e` and fail CI on violations.
+After installing Chromium, run `pnpm test:a11y` to select Playwright tests tagged `@a11y`. The [home page test](e2e/home.spec.ts) checks both `/fr` and `/en` with the default axe-core rules. These tests also run as part of `pnpm test:e2e` and fail CI on violations.
 
 The terminal shows the rule, the affected selector and a suggested fix. Run `pnpm exec playwright show-report`, open the test and inspect the `axe-results.json` attachment. Entries under `violations` fail the test. Entries under `incomplete` need human review.
 
@@ -247,8 +253,8 @@ To cover another state, tag a test with `@a11y`, wait for the expected content t
 
 Complement the automated scan with these manual checks on the production build.
 
-- **Keyboard and focus** — Navigate controls with Tab and Shift + Tab. Check for visible focus, logical order and keyboard traps. Try Enter, Space and Escape where applicable. The starter home page has no interactive controls.
-- **Screen reader** — With VoiceOver or NVDA, navigate to the main landmark and check that “Hello world!” is announced as a level-one heading. For interactive flows, also check names, states and error messages.
+- **Keyboard and focus** — Navigate controls with Tab and Shift + Tab. Check for visible focus, logical order and keyboard traps. Try Enter, Space and Escape where applicable. On the home page, switch themes, change languages and activate the counter.
+- **Screen reader** — With VoiceOver or NVDA, navigate to the main landmark on `/en` and check that “Hello world!” is announced as a level-one heading. For interactive flows, also check names, states and error messages.
 
 ### Visual regression tests with Chromatic
 
