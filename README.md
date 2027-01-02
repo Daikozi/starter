@@ -108,6 +108,12 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 La commande génère le composant, son contenu, une story CSF 4 et un test qui exécute `Default.run()`. Les options indépendantes ajoutent les styles Tailwind, un exemple de validation TypeScript et une fonction utilitaire. Un dossier existant reste intact. Pour une page, reliez ensuite le composant à une route dans `app/`. Lancez `pnpm validate` et `pnpm test` après personnalisation.
 
+### Valider un formulaire avec Zod
+
+Le [schéma du formulaire de compte](components/container/AccountForm/AccountForm.schema.ts) s’utilise dans le navigateur et sur le serveur. Appelez `accountFormSchema.safeParse(input)` et vérifiez `result.success`. En cas de succès, `result.data` contient le nom normalisé et l’adresse e-mail sans espaces aux extrémités. En cas d’échec, chaque entrée de `result.error.issues` indique le champ dans `path` et une clé de traduction dans `message`, par exemple `account.email.invalid`.
+
+Les types `AccountFormInput` et `AccountFormData` sont déduits du schéma. Validez toujours les données reçues sur le serveur, même si le navigateur les a déjà vérifiées.
+
 ### Explorer les composants avec Storybook
 
 Lancez `pnpm storybook`. Storybook choisit un port disponible et affiche l’adresse locale dans le terminal. Le catalogue fonctionne sans serveur Next.js. Dans **Presentationals → GreetingCard**, explorez les états initial, en chargement, en succès et en erreur. Dans **Network Error**, cliquez sur **Try again** pour afficher le message fictif. Le panneau **Controls** permet de le modifier.
