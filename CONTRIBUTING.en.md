@@ -82,15 +82,7 @@ Local hooks can be disabled and no scanner detects every secret. CI also scans P
 
 Before your first commit, review changed and new files in the VS Code **Source Control** panel. If you use a coding agent, it must wait for your explicit approval before each commit, as described in [AGENTS.md](AGENTS.md).
 
-```bash
-pnpm validate
-pnpm test:coverage
-pnpm build
-pnpm exec playwright install chromium
-CI=true pnpm test:e2e
-```
-
-The [CI guide](README.en.md#ci-and-dependency-updates) describes the checks and reports available on GitHub.
+Install Chromium with `pnpm exec playwright install chromium` and make sure port 3100 is free. Before each PR, run [`pnpm run check`](README.en.md#check-a-branch-before-a-pr). Fix the first reported error and rerun the command until it succeeds.
 
 ## 5. Open a pull request
 

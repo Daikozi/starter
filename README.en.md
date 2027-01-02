@@ -88,6 +88,7 @@ If validation fails, correct the variable named in the error. The validation mes
 | `pnpm knip`            | Find unused files, exports and dependencies                                 |
 | `pnpm typecheck`       | Generate Next.js route types and run the TypeScript compiler to check types |
 | `pnpm validate`        | Check formatting, lint rules, types and unused code                         |
+| `pnpm run check`       | Run local checks before a PR                                                |
 | `pnpm test`            | Run the unit and component tests once with Vitest                           |
 | `pnpm test:coverage`   | Measure application code coverage with Vitest and V8                        |
 | `pnpm test:watch`      | Rerun affected tests as files change                                        |
@@ -242,18 +243,28 @@ The [GitHub Actions workflow](.github/workflows/ci.yml) runs on pull requests an
 
 In **Actions**, download `vitest-coverage` for the LCOV and Cobertura reports for seven days. If Playwright fails, available traces are kept in `playwright-traces` for three days. The HTML coverage report and the `.next` directory stay on the machine that generated them.
 
-To check a branch based on `origin/main` locally, run these commands.
+### Check a branch before a PR
+
+In a Git clone, use the [project’s tool versions](#getting-started) to install the dependencies, Gitleaks and Chromium once.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm secrets:install
-node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
-pnpm validate
-pnpm test:coverage
-pnpm build:storybook --stats-json
-pnpm build
 pnpm exec playwright install chromium
-CI=true pnpm test:e2e
+```
+
+Make sure port 3100 is free and run `pnpm run check` from the repository root. The command runs these steps in order and stops at the first failure with a nonzero exit code. It returns `0` when all checks pass.
+
+1. Gitleaks scans staged changes, then `pnpm validate` runs Prettier, ESLint, TypeScript and Knip.
+2. Vitest measures coverage, then tests the stories in Chromium. Storybook builds the local catalog.
+3. Next.js builds the application. Playwright starts that build on `127.0.0.1:3100` and runs the end-to-end and accessibility tests without reusing the development server.
+
+[CI](.github/workflows/ci.yml) runs checks in parallel, validates the PR title and scans incoming commits. The local command also tests the stories in addition to building Storybook. Reports stay on your machine and the command never publishes to Chromatic.
+
+To scan the commits on your branch since `origin/main` as well, run this command in a clone with full history.
+
+```bash
+node scripts/gitleaks.js range "$(git rev-parse origin/main)" "$(git rev-parse HEAD)"
 ```
 
 To verify CI changes, use a test PR. Make one check fail, then simulate a skipped required step by adding `if: false` to its command. In both cases, confirm that `production` is skipped and `validate-and-build` blocks merging. Restore the workflow and check all nine jobs on the PR, then check the merge commit’s `push` run in **Actions**.
