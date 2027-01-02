@@ -135,6 +135,14 @@ pnpm component presentationals UserCard --styles --schema --utils
 
 The command generates the component, its content, a CSF 4 story and a test that calls `Default.run()`. The independent flags add Tailwind styles, a TypeScript validation example and a utility function. Existing folders are left untouched. For a page, connect the component to a route in `app/` afterwards. Run `pnpm validate` and `pnpm test` after customization.
 
+### Choose the theme
+
+On the home page, press Tab to reach [ThemePicker](components/container/ThemePicker/), then use the arrow keys to select **System**, **Light** or **Dark**. The default **System** option follows changes to the system preference. An explicit choice persists across pages and reloads under the `theme` key in `localStorage`.
+
+The [root layout](app/layout.tsx) uses `next-themes` to apply the `light` or `dark` class to `<html>` before hydration. Use the Tailwind classes `bg-background` and `text-foreground` to follow this palette.
+
+In Storybook, the **Theme** toolbar menu (paintbrush) changes the interface, docs and examples. The URL keeps your selection as you navigate between stories. Try **Container → ThemePicker → Default** with the keyboard too. Stories with a fixed theme, such as **Input → Dark**, temporarily disable the menu and preserve your preference.
+
 ### Import a shadcn/ui component
 
 [components.json](components.json) directs UI primitives to `@/components/designSystem`. Next.js and Storybook share the Tailwind variables in [globals.css](app/globals.css). The `.dark` class applies the dark palette to its container. Explore both palettes under **Design System → Input**.

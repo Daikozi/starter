@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { Default, Disabled, Invalid } from './Input.stories'
+import { Dark, Default, Disabled, Invalid } from './Input.stories'
 
 it('accepts an email address from the keyboard', async () => {
   const user = userEvent.setup()
@@ -27,4 +27,9 @@ it('prevents editing a disabled address', async () => {
   expect(field).toBeDisabled()
   await user.tab()
   expect(field).not.toHaveFocus()
+})
+
+it('applies the Storybook theme to the preview document', async () => {
+  await Dark.run()
+  expect(document.documentElement).toHaveClass('dark')
 })
