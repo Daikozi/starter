@@ -50,6 +50,7 @@ export default defineConfig({
             /\/node_modules\/(?:@?storybook|vite-plugin-storybook-nextjs|@radix-ui)\//,
             '@mdx-js/react',
             'lucide-react',
+            'next-themes',
           ],
         },
         test: {
@@ -64,7 +65,16 @@ export default defineConfig({
         extends: true,
         plugins: [storybookTest()],
         // Prebundle the preview imports so Vite does not reload Chromium during the first run.
-        optimizeDeps: { include: ['@storybook/addon-a11y', '@storybook/nextjs-vite'] },
+        optimizeDeps: {
+          include: [
+            '@storybook/addon-a11y',
+            '@storybook/addon-docs/blocks',
+            '@storybook/nextjs-vite',
+            'next-themes',
+            'storybook/internal/core-events',
+            'storybook/theming',
+          ],
+        },
         test: {
           name: 'storybook',
           browser: {

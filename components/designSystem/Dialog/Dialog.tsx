@@ -31,12 +31,14 @@ export const Dialog: FC<DialogProps> = ({
       <RadixDialog.Overlay className={dialogStyles.overlay}>
         <RadixDialog.Content className={dialogStyles.panel}>
           <div className="flex items-start justify-between gap-4">
-            <RadixDialog.Title className="text-xl font-semibold text-slate-950">{title}</RadixDialog.Title>
+            <RadixDialog.Title className="text-xl font-semibold">{title}</RadixDialog.Title>
             <RadixDialog.Close className={dialogStyles.dismiss} aria-label={dismissLabel}>
               <X aria-hidden="true" size={20} />
             </RadixDialog.Close>
           </div>
-          <RadixDialog.Description className="mt-2 text-sm text-slate-600">{description}</RadixDialog.Description>
+          <RadixDialog.Description className="mt-2 text-sm text-muted-foreground">
+            {description}
+          </RadixDialog.Description>
           {children}
           <div className="mt-6 flex justify-end">
             <RadixDialog.Close className={dialogStyles.button}>{closeLabel}</RadixDialog.Close>

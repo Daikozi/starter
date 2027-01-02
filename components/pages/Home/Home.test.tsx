@@ -8,4 +8,5 @@ it('displays the greeting in the main content', async () => {
   const main = screen.getByRole('main')
   expect(main).toBeVisible()
   expect(within(main).getByRole('heading', { level: 1, name: 'Hello world!' })).toBeVisible()
+  expect(within(main).getByRole('radio', { name: 'System' })).toBeChecked()
 })

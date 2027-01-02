@@ -1,6 +1,7 @@
 import { FC } from 'react'
 
 import { Metadata } from 'next'
+import { ThemeProvider } from 'next-themes'
 
 import './globals.css'
 
@@ -10,8 +11,12 @@ export const metadata: Metadata = {
 }
 
 const RootLayout: FC<LayoutProps<'/'>> = ({ children }) => (
-  <html lang="en">
-    <body>{children}</body>
+  <html lang="en" suppressHydrationWarning>
+    <body className="bg-background text-foreground">
+      <ThemeProvider attribute="class" defaultTheme="system">
+        {children}
+      </ThemeProvider>
+    </body>
   </html>
 )
 

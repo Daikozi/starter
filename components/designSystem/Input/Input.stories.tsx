@@ -44,11 +44,9 @@ export const Invalid = meta.story({
 export const Disabled = meta.story({ args: { disabled: true, defaultValue: inputContent.address } })
 
 export const Dark = meta.story({
-  decorators: [
-    (Story) => (
-      <div className="dark">
-        <Story />
-      </div>
-    ),
-  ],
+  globals: { theme: 'dark' },
+  parameters: { docs: { story: { inline: false } } },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.ownerDocument.documentElement).toHaveClass('dark')
+  },
 })

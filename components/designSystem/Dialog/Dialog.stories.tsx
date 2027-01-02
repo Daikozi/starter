@@ -13,7 +13,7 @@ const meta = preview.meta({
   args: labels,
   render: (props) => (
     <Dialog {...props}>
-      <dl className="mt-5 divide-y divide-slate-200 text-sm text-slate-800">
+      <dl className="mt-5 divide-y divide-border text-sm">
         {actions.map(({ icon: Icon, label, keys }) => (
           <div key={label} className="flex items-center justify-between gap-2 py-3">
             <dt className="flex items-center gap-2">
@@ -24,7 +24,7 @@ const meta = preview.meta({
               {keys.map((key) => (
                 <kbd
                   key={key}
-                  className="rounded-md border border-b-2 border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-semibold"
+                  className="rounded-md border border-b-2 border-border bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground"
                 >
                   {key}
                 </kbd>
