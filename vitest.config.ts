@@ -44,8 +44,10 @@ export default defineConfig({
       {
         extends: true,
         plugins: [storybookNextJsPlugin()],
-        // Let Vite resolve Next.js React aliases inside the preview and its MDX dependencies.
-        ssr: { noExternal: [/\/node_modules\/(?:@?storybook|vite-plugin-storybook-nextjs)\//, '@mdx-js/react'] },
+        // Let Vite resolve Next.js React aliases inside Storybook, MDX and Radix.
+        ssr: {
+          noExternal: [/\/node_modules\/(?:@?storybook|vite-plugin-storybook-nextjs|@radix-ui)\//, '@mdx-js/react'],
+        },
         test: {
           name: 'client',
           environment: 'jsdom',

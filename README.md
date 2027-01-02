@@ -145,6 +145,8 @@ Les types `AccountFormInput` et `AccountFormData` sont déduits du schéma. Vali
 
 Lancez `pnpm storybook`. Storybook choisit un port disponible et affiche l’adresse locale dans le terminal. Le catalogue fonctionne sans serveur Next.js. Dans **Presentationals → GreetingCard**, explorez les états initial, en chargement, en succès et en erreur. Dans **Network Error**, cliquez sur **Try again** pour afficher le message fictif. Le panneau **Controls** permet de le modifier.
 
+Dans **Design System → Dialog → Open**, testez le [dialogue Radix UI](components/designSystem/Dialog/) au clavier. Utilisez `Tab` et `Maj + Tab` pour parcourir les boutons du dialogue, puis `Échap` pour le fermer et rendre le focus au bouton **Keyboard shortcuts**.
+
 La [configuration Vite](.storybook/main.ts) reprend les alias TypeScript et [l’aperçu](.storybook/preview.ts) charge les styles Tailwind de l’application. Les exemples et les tests MSW partagent les [données fictives](tests/mocks/greeting.ts) sans appel réseau dans Storybook.
 
 Vérifiez la documentation générée et le panneau d’accessibilité, puis lancez `pnpm build:storybook` pour contrôler l’export statique. Git ignore le dossier de sortie.
