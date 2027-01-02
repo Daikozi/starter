@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -81,7 +82,13 @@ jobs:
       - *npm
       - *install
       - id: check
-        run: pnpm lint
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ -n "$GITHUB_HEAD_REF" ]; then
+            printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+          fi
+          pnpm lint
       - *require-steps
 
   typecheck:

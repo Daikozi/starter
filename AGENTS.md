@@ -2,6 +2,8 @@
 
 **Never create or amend a commit without the user's explicit approval for that commit.**
 This applies to every branch, including follow-up fixes, automated commits and commits made through GitHub.
+The approved Release Please workflow may maintain its own release PR automatically. This does
+not authorize agents to commit, approve or merge that PR on the user's behalf.
 An implementation request, a passing check or approval of a previous commit does not grant permission.
 
 Leave your changes unstaged for review in VS Code. Preserve any changes the user already staged.
@@ -29,7 +31,11 @@ When reusing this starter in a different repository, use that repository's issue
 2. Prefix the issue title with `[ST-N]`, using the actual GitHub issue number after creation.
    Confirm it appears in the project and move it to **En développement** when work starts.
 3. For repository changes, branch from up-to-date `main` as `st-N`. Never push directly to `main`.
-   Use the full issue title for the first commit and the pull request. Keep later commits descriptive.
+   Prefix the full issue title with the release type for the first commit, PR and squash title.
+   Use `fix: [ST-42] ...` for a patch, `feat: [ST-42] ...` for a minor release and
+   `feat!: [ST-42] ...` for a breaking change. Document migration steps for breaking changes.
+   Use `docs:`, `chore:`, `ci:`, `test:` or `refactor:` for changes without release impact.
+   Keep follow-up commits descriptive. Check the PR title against the whole change before squash merging.
 4. Verify the change, move the issue to **En revue** and confirm its position before the local review.
    Follow the commit approval rule above. For settings-only work, record the result on the issue without an empty PR.
 5. When authorized to publish, push the ticket branch and open a PR to `main` with a summary and check results.
@@ -39,6 +45,11 @@ When reusing this starter in a different repository, use that repository's issue
 7. Merging into `main` completes delivery for this starter. Verify that GitHub closed the linked issue and moved
    its card to **Terminé**. Moving a card alone does not close an issue. For settings-only work without a PR,
    close the issue as completed after validation. For applications with a separate deployment, follow their release policy.
+
+Release Please manages its own branch, release PR title, labels, changelog and version files.
+Keep its generated metadata intact. Review the release diff and required CI before asking for
+explicit permission to merge. That merge triggers the Git tag and GitHub release. See
+[release instructions](docs/release-please.en.md). Renovate keeps its own branch and title conventions.
 
 ## React components
 
