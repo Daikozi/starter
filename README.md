@@ -10,10 +10,20 @@ La page d’accueil est volontairement minimale. Le projet fournit déjà l’Ap
 
 ## Démarrage
 
+Pour démarrer un projet indépendant, ouvrez [Use this template](https://github.com/Daikozi/starter/generate), choisissez le propriétaire, le nom et la visibilité, puis créez le dépôt à partir de la branche par défaut uniquement. Pour contribuer au starter, suivez plutôt le [guide de contribution](CONTRIBUTING.md).
+
+Clonez **votre nouveau dépôt** en remplaçant `COMPTE` et `PROJET`.
+
 ```bash
-git clone https://github.com/Daikozi/starter.git
-cd starter
+git clone https://github.com/COMPTE/PROJET.git
+cd PROJET
 ```
+
+Avant la première intégration sur `main` dans votre projet, préparez ces changements sur une branche dédiée.
+
+1. Adaptez le nom dans [package.json](package.json), les deux README, les guides de contribution et [AGENTS.md](AGENTS.md). Remplacez les liens vers `Daikozi/starter` et son Kanban par les vôtres.
+2. Choisissez une version initiale identique dans `package.json` et [le manifeste](.release-please-manifest.json) (par exemple `0.1.0`). Remplacez le contenu de `CHANGELOG.md` par un titre. Si [la configuration](release-please-config.json) contient `bootstrap-sha`, retirez-le ou utilisez le SHA initial de votre dépôt.
+3. Configurez [Release Please](docs/release-please.md), les protections de branche et les intégrations souhaitées sur votre dépôt. Vérifiez la CI avant d’exiger le contrôle `validate-and-build`.
 
 Utilisez les versions exactes de **Node.js**, **npm** et **pnpm** indiquées dans le champ `engines` de [package.json](package.json). Le [contrôle de l’environnement](scripts/check-env.js) signale tout écart avant l’installation ou le démarrage.
 

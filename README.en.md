@@ -10,10 +10,20 @@ The home page is deliberately minimal. The starter includes the App Router, Type
 
 ## Getting started
 
+To start an independent project, open [Use this template](https://github.com/Daikozi/starter/generate), choose the owner, name and visibility, then create the repository from the default branch only. To contribute to this starter, follow the [contribution guide](CONTRIBUTING.en.md).
+
+Clone **your new repository**. Replace `OWNER` and `PROJECT` with your own values.
+
 ```bash
-git clone https://github.com/Daikozi/starter.git
-cd starter
+git clone https://github.com/OWNER/PROJECT.git
+cd PROJECT
 ```
+
+Before your first merge into `main`, prepare these changes on a separate branch.
+
+1. Update the name in [package.json](package.json), both READMEs, the contribution guides and [AGENTS.md](AGENTS.md). Replace links to `Daikozi/starter` and its Kanban board with your own.
+2. Set the same initial version in `package.json` and [the manifest](.release-please-manifest.json) (for example `0.1.0`). Keep only a heading in `CHANGELOG.md`. If [the configuration](release-please-config.json) contains `bootstrap-sha`, remove it or use the initial commit SHA of your repository.
+3. Configure [Release Please](docs/release-please.en.md), branch protection and the integrations you need in your repository. Verify CI before requiring the `validate-and-build` check.
 
 Use the exact versions of **Node.js**, **npm** and **pnpm** listed under `engines` in [package.json](package.json). The [environment check](scripts/check-env.js) reports any version mismatch before you install dependencies or start the app.
 
