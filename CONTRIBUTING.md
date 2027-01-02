@@ -82,15 +82,7 @@ Les contrôles locaux peuvent être désactivés et aucun détecteur ne reconna�
 
 Avant le premier commit, relisez les fichiers modifiés et les nouveaux fichiers dans le panneau **Contrôle de code source** de VS Code. Si vous travaillez avec un agent, il doit attendre votre accord explicite avant chaque commit, conformément à [AGENTS.md](AGENTS.md).
 
-```bash
-pnpm validate
-pnpm test:coverage
-pnpm build
-pnpm exec playwright install chromium
-CI=true pnpm test:e2e
-```
-
-Le [guide de la CI](README.md#ci-et-mises-à-jour) détaille les contrôles et les rapports disponibles sur GitHub.
+Installez Chromium avec `pnpm exec playwright install chromium`, puis libérez le port 3100. Avant chaque PR, lancez [`pnpm run check`](README.md#vérifier-une-branche-avant-une-pr). Corrigez la première erreur signalée et relancez la commande jusqu’à ce qu’elle réussisse.
 
 ## 5. Proposer la pull request
 

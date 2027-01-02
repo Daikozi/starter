@@ -32,6 +32,7 @@
     "pretypecheck": "next typegen",
     "typecheck": "tsc",
     "validate": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip",
+    "check": "pnpm secrets:check && pnpm validate && pnpm test:coverage && pnpm test:storybook && pnpm build:storybook && pnpm build && playwright test",
     "test": "vitest run --project=!storybook",
     "test:coverage": "vitest run --coverage --project=!storybook",
     "test:watch": "vitest --watch --project=!storybook",

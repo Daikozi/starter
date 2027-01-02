@@ -1,12 +1,13 @@
 import { defineConfig } from '@playwright/test'
 
-const isCI = Boolean(process.env.CI)
-const port = isCI ? 3100 : 3000
+// The check script invokes Playwright directly after building Next.js.
+const useProductionBuild = Boolean(process.env.CI) || process.env.npm_lifecycle_event === 'check'
+const port = useProductionBuild ? 3100 : 3000
 const baseURL = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: './e2e',
-  forbidOnly: isCI,
+  forbidOnly: useProductionBuild,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     browserName: 'chromium',
@@ -20,9 +21,9 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `pnpm ${isCI ? 'start' : 'dev'} --hostname 127.0.0.1 --port ${port}`,
+    command: `pnpm ${useProductionBuild ? 'start' : 'dev'} --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
-    reuseExistingServer: !isCI,
+    reuseExistingServer: !useProductionBuild,
     timeout: 120_000,
   },
 })
