@@ -74,6 +74,11 @@ in `app/`. Render or re-export the screen from `components/pages/` in the route.
 - Add `Name.styles.ts` when styles need a separate file. Extract validation into `Name.schema.ts` and helpers
   into `Name.utils.ts` or `Name.utils.tsx` when they make the component easier to read.
 
+For shadcn/ui, follow the [import procedure](README.en.md#import-a-shadcnui-component).
+Preview changes with `pnpm exec shadcn add <name> --dry-run` and check for existing PascalCase folders.
+Keep the implementation in `components/designSystem/Name/Name.tsx` with its stories, tests and content.
+Update registry imports to use these paths. Never overwrite an existing component or leave a second copy.
+
 ## Component tests
 
 Use Storybook CSF 4 for every story. Import `preview` from `@/.storybook/preview`, create the component
