@@ -77,6 +77,7 @@ If validation fails, correct the variable named in the error. The validation mes
 
 | Command                | What it does                                                                |
 | ---------------------- | --------------------------------------------------------------------------- |
+| `pnpm run doctor`      | Check tool versions, environment variables and enabled services             |
 | `pnpm dev`             | Start the development server                                                |
 | `pnpm storybook`       | Explore components in Storybook                                             |
 | `pnpm test:storybook`  | Test stories and check accessibility in Chromium                            |
@@ -96,6 +97,14 @@ If validation fails, correct the variable named in the error. The validation mes
 | `pnpm test:e2e:debug`  | Step through a scenario in the Playwright Inspector                         |
 | `pnpm build`           | Build the app for production                                                |
 | `pnpm start`           | Serve the latest production build locally                                   |
+
+### Diagnose the environment
+
+After `pnpm install --frozen-lockfile`, run `pnpm run doctor` from the project root. It checks the Node.js, npm and pnpm versions, loads `.env*` files with the [Next.js environment loader](https://nextjs.org/docs/app/guides/environment-variables) and applies the T3 Env schemas. It defaults to development mode and respects `NODE_ENV` for production and tests.
+
+With `DATABASE_ENABLED=true`, install the PostgreSQL client tools and make [`pg_isready`](https://www.postgresql.org/docs/current/app-pg-isready.html) available on your `PATH`. The check verifies that the server accepts connections at the host and port in `DATABASE_URL` (default port 5432). It does not forward credentials from the URL or verify passwords or migrations. If PostgreSQL is disabled, the check is skipped.
+
+The command leaves project files untouched and never prints application variable values. It exits with `0` on success or `1` with a troubleshooting hint on failure. Run it again after correcting the problem.
 
 ### Find unused code
 
