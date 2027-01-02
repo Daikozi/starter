@@ -145,6 +145,8 @@ The schema infers both `AccountFormInput` and `AccountFormData`. Always validate
 
 Run `pnpm storybook`. Storybook picks an available port and prints the local URL in the terminal. The catalog runs without a Next.js server. Under **Presentationals → GreetingCard**, explore the idle, loading, success and error states. In **Network Error**, select **Try again** to display the sample message. Edit it in the **Controls** panel.
 
+In **Design System → Dialog → Open**, try the [Radix UI dialog](components/designSystem/Dialog/) with your keyboard. Use `Tab` and `Shift + Tab` to cycle through the dialog buttons, then press `Escape` to close it and return focus to **Keyboard shortcuts**.
+
 The [Vite configuration](.storybook/main.ts) uses TypeScript aliases and the [preview](.storybook/preview.ts) loads the app’s Tailwind styles. Stories and MSW tests share [sample data](tests/mocks/greeting.ts) without making network requests in Storybook.
 
 Check the generated documentation and the accessibility panel, then run `pnpm build:storybook` to verify the static export. Git ignores the output directory.
