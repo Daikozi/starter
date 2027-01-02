@@ -58,7 +58,15 @@ ESLint interdit l’import direct de `next/link`. Avant d’ajouter des liens in
 
 ### Variables d’environnement
 
-Le starter démarre et se compile sans fichier `.env` ni service externe. Pour personnaliser la configuration en local, ajoutez les variables utiles dans `.env.local` et relancez Next.js. [T3 Env](https://env.t3.gg/docs/nextjs) et Zod les vérifient au chargement de [next.config.ts](next.config.ts). Une chaîne vide équivaut à une variable absente.
+Le starter démarre et se compile sans fichier `.env` ni service externe. Pour personnaliser la configuration, créez `.env.local` à partir de [`.env.example`](.env.example) depuis la racine du projet.
+
+```bash
+test -e .env.local || cp .env.example .env.local
+```
+
+Si `.env.local` existe déjà, la commande le conserve. Ajoutez uniquement les clés manquantes, adaptez les valeurs locales et relancez Next.js. Git ignore les fichiers `.env*` sauf le modèle à la racine. Ne mettez jamais de vrais identifiants dans le modèle.
+
+[T3 Env](https://env.t3.gg/docs/nextjs) et Zod vérifient les variables au chargement de [next.config.ts](next.config.ts). Une chaîne vide équivaut à une variable absente.
 
 - **Navigateur** — Importez `clientEnv` depuis [`@/env/client`](env/client.ts). `NEXT_PUBLIC_APP_URL` accepte une adresse HTTP ou HTTPS sans identifiants. Cette adresse est facultative. Les valeurs `NEXT_PUBLIC_*` sont publiques et fixées lors du build. N’y placez aucun secret.
 - **Serveur** — Importez `serverEnv` depuis [`@/env/server`](env/server.ts). Par défaut, `DATABASE_ENABLED` vaut `false` et `DATABASE_URL` est ignorée. Avec `DATABASE_ENABLED=true`, fournissez une URL `postgres://` ou `postgresql://` avec un hôte. La validation vérifie le format sans ouvrir de connexion.
