@@ -53,6 +53,8 @@ explicit permission to merge. That merge triggers the Git tag and GitHub release
 
 ## React components
 
+For a new component, run `pnpm component <category> <Name>` from the repository root.
+Add `--styles`, `--schema` or `--utils` only when needed. Adapt the generated example to the actual UI.
 For every new or changed component, use one PascalCase folder per component under
 `components/<category>/<Name>/`. Choose the category by responsibility.
 
