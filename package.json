@@ -39,6 +39,7 @@
     "test:visual": "chromatic --build-script-name build:storybook",
     "test:e2e": "playwright test",
     "test:e2e:debug": "playwright test --debug",
+    "component": "node scripts/create-component.ts",
     "storybook": "storybook dev",
     "build:storybook": "storybook build",
     "secrets:install": "node scripts/gitleaks.js install",

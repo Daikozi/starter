@@ -99,6 +99,15 @@ Chaque composant a son propre dossier dans `components/`. Choisissez sa catégor
 
 Un composant peut importer ceux de sa catégorie et des lignes précédentes. Dans le dossier `Name/`, regroupez `Name.tsx`, `Name.stories.tsx`, `Name.test.tsx` et les textes dans `Name.content.ts` (ou `.tsx` pour du JSX). Si nécessaire, extrayez les styles dans `Name.styles.ts`, la validation dans `Name.schema.ts` et les fonctions utilitaires dans `Name.utils.ts`.
 
+Depuis la racine du dépôt, lancez `pnpm component <catégorie> <Nom>` avec un dossier du tableau et un nom en PascalCase.
+
+```bash
+pnpm component designSystem Badge
+pnpm component presentationals UserCard --styles --schema --utils
+```
+
+La commande génère le composant, son contenu, une story CSF 4 et un test qui exécute `Default.run()`. Les options indépendantes ajoutent les styles Tailwind, un exemple de validation TypeScript et une fonction utilitaire. Un dossier existant reste intact. Pour une page, reliez ensuite le composant à une route dans `app/`. Lancez `pnpm validate` et `pnpm test` après personnalisation.
+
 ### Explorer les composants avec Storybook
 
 Lancez `pnpm storybook`. Storybook choisit un port disponible et affiche l’adresse locale dans le terminal. Le catalogue fonctionne sans serveur Next.js. Dans **Presentationals → GreetingCard**, explorez les états initial, en chargement, en succès et en erreur. Dans **Network Error**, cliquez sur **Try again** pour afficher le message fictif. Le panneau **Controls** permet de le modifier.

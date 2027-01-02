@@ -99,6 +99,15 @@ Give each component its own folder under `components/`. Choose a category by res
 
 A component may import from its own category and the rows above it. Keep `Name.tsx`, `Name.stories.tsx`, `Name.test.tsx` and the copy in `Name.content.ts` (or `.tsx` for JSX) together in `Name/`. When helpful, extract styles into `Name.styles.ts`, validation into `Name.schema.ts` and helpers into `Name.utils.ts`.
 
+From the repository root, run `pnpm component <category> <Name>` with a folder from the table and a PascalCase name.
+
+```bash
+pnpm component designSystem Badge
+pnpm component presentationals UserCard --styles --schema --utils
+```
+
+The command generates the component, its content, a CSF 4 story and a test that calls `Default.run()`. The independent flags add Tailwind styles, a TypeScript validation example and a utility function. Existing folders are left untouched. For a page, connect the component to a route in `app/` afterwards. Run `pnpm validate` and `pnpm test` after customization.
+
 ### Explore components with Storybook
 
 Run `pnpm storybook`. Storybook picks an available port and prints the local URL in the terminal. The catalog runs without a Next.js server. Under **Presentationals → GreetingCard**, explore the idle, loading, success and error states. In **Network Error**, select **Try again** to display the sample message. Edit it in the **Controls** panel.
