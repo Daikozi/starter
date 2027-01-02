@@ -77,6 +77,7 @@ En cas d’erreur, corrigez la variable indiquée. Le message de validation n’
 
 | Commande               | Utilité                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm run doctor`      | Diagnostiquer les versions, les variables et les services activés                        |
 | `pnpm dev`             | Lancer le serveur de développement                                                       |
 | `pnpm storybook`       | Explorer les composants dans Storybook                                                   |
 | `pnpm test:storybook`  | Tester les stories et leur accessibilité dans Chromium                                   |
@@ -96,6 +97,14 @@ En cas d’erreur, corrigez la variable indiquée. Le message de validation n’
 | `pnpm test:e2e:debug`  | Parcourir un scénario pas à pas dans l’inspecteur Playwright                             |
 | `pnpm build`           | Compiler l’application pour la production                                                |
 | `pnpm start`           | Servir localement la dernière compilation de production                                  |
+
+### Diagnostiquer l’environnement
+
+Après `pnpm install --frozen-lockfile`, lancez `pnpm run doctor` depuis la racine du projet. La commande vérifie les versions de Node.js, npm et pnpm, puis charge les fichiers `.env*` avec [le chargeur de Next.js](https://nextjs.org/docs/app/guides/environment-variables) et applique les schémas T3 Env. Elle utilise le mode développement par défaut et respecte `NODE_ENV` pour la production et les tests.
+
+Avec `DATABASE_ENABLED=true`, installez les outils clients PostgreSQL et rendez [`pg_isready`](https://www.postgresql.org/docs/current/app-pg-isready.html) accessible dans le `PATH`. Le diagnostic vérifie que le serveur accepte les connexions sur l’hôte et le port de `DATABASE_URL` (5432 par défaut). Il ne transmet pas les identifiants de cette URL et ne vérifie ni le mot de passe ni les migrations. Si PostgreSQL est désactivé, cette étape est ignorée.
+
+La commande ne modifie aucun fichier du projet et n’affiche pas les valeurs des variables de l’application. Elle renvoie `0` si les contrôles réussissent ou `1` avec une piste de résolution en cas d’échec. Après correction, relancez-la.
 
 ### Repérer le code inutilisé
 

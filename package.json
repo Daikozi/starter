@@ -17,6 +17,7 @@
   "scripts": {
     "preinstall": "node scripts/check-env.js",
     "prepare": "husky",
+    "doctor": "node scripts/doctor.js",
     "predev": "node scripts/check-env.js",
     "dev": "next dev",
     "prebuild": "node scripts/check-env.js",
@@ -56,6 +57,7 @@
     "@axe-core/playwright": "4.14.1",
     "@commitlint/cli": "21.3.0",
     "@eslint/js": "9.39.5",
+    "@next/env": "16.5.3",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.66.1",
     "@storybook/addon-a11y": "11.0.7",
@@ -98,6 +100,11 @@
     "typescript-eslint": "8.71.1",
     "vite": "8.4.4",
     "vitest": "5.1.2"
+  },
+  "knip": {
+    "ignoreBinaries": [
+      "pg_isready"
+    ]
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

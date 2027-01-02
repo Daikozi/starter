@@ -9,7 +9,7 @@ const { engines } = JSON.parse(readFileSync(new URL('../package.json', import.me
 
 let npm
 try {
-  npm = execSync('npm --version', { encoding: 'utf8' }).trim()
+  npm = execSync('npm --version', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 }).trim()
 } catch {
   // Report missing npm with the other version mismatches.
 }
